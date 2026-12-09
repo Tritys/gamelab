@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#14263b" />
+    <link rel="manifest" href="./manifest.webmanifest" />
+    <meta name="description" content="Survival Clicker — добывайте ресурсы, стройте автоматическое производство и исследуйте остров." />
+    <title>Survival Clicker — Экспедиция начинается</title>
+    <link rel="icon" href="./icon.svg" type="image/svg+xml" />
+      <link rel="modulepreload" href="./vendor/phaser-0YPJO2g1.js" />
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body>
+    <div id="game-loading" class="game-loading">
+      <div class="loading-panel">
+        <div class="loading-mark">S</div>
+        <strong>Подготавливаем экспедицию…</strong>
+        <progress id="loading-progress" max="100" value="12">12%</progress>
+        <small id="loading-tip">Совет: улучшения усиливают ручную добычу и производство.</small>
+      </div>
+    </div>
+    <div id="game-shell"><div id="ui-layer"></div></div>
+    <noscript><div class="noscript-message">Для игры необходимо включить JavaScript в настройках браузера.</div></noscript>
+    <script type="module" src="./src/main.js"></script>
+  </body>
+</html>

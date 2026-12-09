@@ -1,0 +1,4 @@
+Survival Clicker 1.5.1 standalone build.
+Phaser 3.90.0; TypeScript transpiled to native ESM.
+Output: dist-standalone/
+Developer build: npm ci && npm run build.

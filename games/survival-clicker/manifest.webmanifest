@@ -1,0 +1,14 @@
+{
+  "name": "Survival Clicker",
+  "short_name": "Survival Clicker",
+  "description": "Постройте цивилизацию, спасите выживших и запустите Ковчег.",
+  "lang": "ru",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#091423",
+  "theme_color": "#14263b",
+  "icons": [
+    { "src": "./icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }
+  ]
+}

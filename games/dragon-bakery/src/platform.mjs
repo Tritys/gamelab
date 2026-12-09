@@ -1,0 +1,15 @@
+const timeout=(p,ms=3500)=>Promise.race([p,new Promise((_,reject)=>setTimeout(()=>reject(new Error('timeout')),ms))]);
+export class Platform{
+ sdk=null;player=null;busy=false;paused=false;running=false;onPause=()=>{};cloudStatus="idle";cloudSerial=0;pending=null;writing=false;lastWrite=0;profile=null;loadOK=false;
+ async init(){try{if(!window.YaGames&&document.documentElement.dataset.yandex==='1'){await timeout(new Promise((res,rej)=>{const x=document.createElement('script');x.src='/sdk.js';x.onload=res;x.onerror=rej;document.head.append(x);}));}if(window.YaGames){this.sdk=await timeout(window.YaGames.init());this.sdk.on?.('game_api_pause',()=>{this.paused=true;this.onPause();});this.sdk.on?.('game_api_resume',()=>{this.paused=false;this.onPause();});try{this.player=await timeout(this.sdk.getPlayer());try{this.profile=this.player?.getUniqueID?.()||null;}catch{}}catch{}}}catch{}return this;}
+ get lang(){return this.sdk?.environment?.i18n?.lang||navigator.language;}
+ now(){try{const n=this.sdk?.serverTime?.();if(Number.isFinite(n))return n;}catch{}return Date.now();}
+ async load(){if(!this.player)return null;try{const data=await timeout(this.player.getData(['bakery']));this.loadOK=true;return data.bakery;}catch{this.cloudStatus='error';return null;}}
+ save(s,flush=false){if(!this.player)return Promise.resolve(false);const data=JSON.parse(JSON.stringify(s));return new Promise(resolve=>{if(this.pending){this.pending.data=data;this.pending.flush||=flush;this.pending.waiters.push(resolve);}else this.pending={data,flush,waiters:[resolve]};this.cloudStatus='pending';this.drain();});}
+ async drain(){if(this.writing)return;this.writing=true;while(this.pending){const wait=Math.max(0,3200-(Date.now()-this.lastWrite));if(wait)await new Promise(r=>setTimeout(r,wait));const job=this.pending;this.pending=null;let ok=false;try{this.lastWrite=Date.now();await this.player.setData({bakery:job.data},job.flush);ok=true;}catch{}for(const done of job.waiters)done(ok);this.cloudStatus=this.pending?'pending':ok?(job.flush?'saved':'queued'):'error';}this.writing=false;}
+ track(event,params={}){try{const id=Number(document.documentElement.dataset.metrica);if(id>0&&typeof window.ym==='function')window.ym(id,'reachGoal',event,params);}catch{}}
+ ready(){try{this.sdk?.features?.LoadingAPI?.ready();}catch{}}
+ gameplay(active){if(active===this.running)return;this.running=active;try{const g=this.sdk?.features?.GameplayAPI;if(active)g?.start();else g?.stop();}catch{}}
+ get ads(){return !!this.sdk?.adv?.showRewardedVideo;}
+ rewarded(reward){if(!this.ads||this.busy)return Promise.resolve(false);this.busy=true;this.onPause();return new Promise(resolve=>{let granted=false,done=false;const finish=()=>{if(done)return;done=true;clearTimeout(timer);this.busy=false;this.onPause();resolve(granted);};const timer=setTimeout(finish,180000);try{this.sdk.adv.showRewardedVideo({callbacks:{onOpen:()=>{},onRewarded:()=>{if(!done&&!granted){granted=true;reward();}},onClose:finish,onError:finish}});}catch{finish();}});}
+}
