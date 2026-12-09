@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#f6ead5" />
+  <meta name="description" content="Уютный маджонг — добрая головоломка с заданиями, опытом и наградами." />
+  <title>Уютный маджонг</title>
+  <link rel="stylesheet" href="./src/style.css" />
+  <link rel="icon" href="./assets/icon.svg" type="image/svg+xml" />
+</head>
+<body>
+  <noscript>Для игры необходимо включить JavaScript в браузере.</noscript>
+  <div id="app">
+    <header class="topbar">
+      <div class="brand"><span class="brand-icon">🌸</span><div><b>Уютный маджонг</b><small>Сад маленьких чудес</small></div></div>
+      <div class="profile"><span class="level-badge" id="player-level">Ранг сада 1</span><div class="xp-wrap"><div class="xp-label"><span>Опыт</span><b id="xp-label">0 / 100</b></div><div class="xp-track"><i id="xp-fill"></i></div></div><span class="coin-pill">🪙 <b id="coins">0</b></span></div>
+    <button class="icon-button" id="settings-btn" aria-label="Настройки">⚙</button></header><div id="loading" role="status">🌿 Подготовка сада…</div>
+    <div id="storage-conflict" role="alert" hidden>Прогресс изменился в другой вкладке. <button id="storage-reload" class="secondary">Перезагрузить игру</button></div><main>
+      <section class="hero panel" id="home-screen">
+        <div class="hero-copy"><span class="eyebrow">ТВОЁ МЕСТО ДЛЯ ОТДЫХА</span><h1>Собирай пары.<br><em>Расти и сияй!</em></h1><p>Находи одинаковые плитки, выполняй добрые задания и открывай новые уголки волшебного сада.</p><div class="hero-actions"><button class="primary" id="play-btn">Играть <span>➜</span></button><button class="secondary" id="daily-btn">🎁 Награда дня</button></div><div class="streak-note" id="streak">✨ Каждый уровень — маленькая победа!</div></div>
+        <div class="hero-art" aria-hidden="true"><div class="sun">☀️</div><div class="floating f1">🦋</div><div class="floating f2">⭐</div><div class="garden-tiles"><span>🌷</span><span>🍃</span><span>🌼</span><span>🍄</span><span>🌸</span><span>🪷</span></div><div class="art-caption">Волшебный сад ждёт тебя</div></div>
+      </section>
+      <section class="dashboard hidden" id="dashboard">
+        <article class="panel quest-panel"><div class="section-head"><div><span class="eyebrow">НЕБОЛЬШИЕ ЦЕЛИ</span><h2>Задания сада</h2></div><span class="quest-mark">🎯</span></div><div id="quests" class="quests"></div><div id="extras"></div></article>
+        <article class="panel journey-panel"><div class="section-head"><div><span class="eyebrow">ТВОЙ ПУТЬ</span><h2>Путешествие</h2></div><span class="journey-mark">🗺️</span></div><div class="journey-progress"><div class="journey-number" id="completed-count">0</div><div><b>уровней пройдено</b><small>С каждым шагом сад становится ярче</small></div></div><div class="mini-map"><span class="map-dot active">🌱</span><i></i><span class="map-dot">🌳</span><i></i><span class="map-dot">🏡</span><i></i><span class="map-dot">🏰</span></div><p id="stats" class="stats"></p><button class="text-button" id="levels-btn">Посмотреть уровни →</button></article>
+      </section>
+      <section class="panel level-picker hidden" id="levels-screen"><div class="section-head"><div><span class="eyebrow">ВЫБИРАЙ СВОЁ ПРИКЛЮЧЕНИЕ</span><h2>Карта уровней</h2></div><button class="icon-button" id="close-levels" aria-label="Закрыть">✕</button></div><div id="level-grid" class="level-grid"></div></section>
+      <section class="game-screen panel hidden" id="game-screen">
+        <div class="game-top"><button class="icon-button" id="home-btn" aria-label="В меню">⌂</button><div class="game-title"><span class="eyebrow" id="stage-label">САДОВАЯ ТРОПИНКА</span><h2 id="level-title">Уровень 1</h2></div><div class="move-counter">Ходы <b id="moves" aria-live="polite">0</b></div></div>
+        <div class="game-meta"><div class="goal"><span>ЗАДАНИЕ</span><b id="goal-text">Убери все плитки</b></div><div class="timer">⏱ <b id="timer">00:00</b></div></div>
+        <div class="board-wrap"><div id="board" class="board" aria-label="Игровое поле маджонга"></div></div>
+        <div class="game-tools"><button class="tool-button" id="hint-btn">💡 Подсказка <small>Бесплатно</small></button><button class="tool-button" id="shuffle-btn">🔀 Перемешать <small>Бесплатно</small></button><button class="tool-button" id="undo-btn">↶ Отмена</button><button class="tool-button" id="restart-btn">⟳ Заново</button><button class="tool-button" id="pause-btn">Ⅱ Пауза</button><button class="tool-button" id="sound-btn">🔊 Звук</button><button class="tool-button" id="ad-btn" hidden>🎁 +10 монет за рекламу</button></div>
+        <span id="pair-status" class="sr-only" role="status"></span><p class="game-tip" id="game-tip">Найди две одинаковые свободные плитки. Удачи! 🌟</p>
+      </section>
+    </main>
+    <dialog id="modal" class="modal panel" aria-labelledby="modal-title" aria-describedby="modal-text"><div class="modal-icon" id="modal-icon">🎉</div><h2 id="modal-title">Уровень пройден!</h2><p id="modal-text"></p><div id="tutorial-art" hidden aria-hidden="true"><span>🌸</span><b>↔</b><span>🌸</span></div><div id="petals" aria-hidden="true"></div><div class="reward-row" id="reward-row"></div><button class="primary full" id="modal-action">Продолжить →</button><button class="secondary full" id="modal-cancel" hidden>Отмена</button><button class="secondary full" id="share-btn" hidden>Поделиться</button></dialog>
+    <dialog id="settings" class="modal panel"><h2>Настройки</h2><div class="settings-list"><label><input id="effects" type="checkbox"> Звуки игры</label><label><input id="music" type="checkbox"> Музыка сада</label><label>Громкость <input id="volume" type="range" min="0" max="1" step="0.05"></label><label><input id="animations" type="checkbox"> Анимации</label><label><input id="vibration" type="checkbox"> Вибрация</label><p>Язык: русский</p></div><button id="settings-close" class="primary full">Готово</button></dialog>
+    <dialog id="about" class="modal panel"><h2>Об игре</h2><p>Убирай пары одинаковых свободных плиток. Сверху не должно быть других плиток, хотя бы один бок открыт. Прогресс хранится на этом устройстве. Пары для заданий засчитываются после победы. Повторный уровень приносит награду только за улучшение звёзд.</p><h3>Информация о данных</h3><p>Прогресс и настройки хранятся в браузере. Игровой код не запрашивает имя, электронную почту или контакты. Удаление данных сайта удалит прогресс. Для добровольной рекламы используется SDK Яндекс Игр; обработка данных платформой регулируется её собственными условиями. Облачные сохранения не используются.</p><button id="about-close" class="primary full">Закрыть</button></dialog><div class="toast" id="toast" role="status"></div>
+    <footer id="footer" class="hidden">Сделано для хорошего настроения <span>♥</span> · <button id="about-btn" class="text-button">Об игре</button></footer>
+  </div>
+  
+  <script type="module" src="./src/main.js"></script>
+</body>
+</html>
