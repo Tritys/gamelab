@@ -1,5 +1,5 @@
 {
-  "cozy-mahjong": "1.2.1",
+  "cozy-mahjong": "2.0.0",
   "cookie-battle": "1.0.6",
   "last-bunker": "1.1.0",
   "space-cafe": "1.2.0",
@@ -8,5 +8,6 @@
   "dungeon-master": "1.0.3",
   "torch-maze-retro": "1.0.0",
   "survival-clicker": "1.5.1",
-  "alchemy": "2.1.0"
+  "alchemy": "2.1.0",
+  "space-janitor": "0.1.0"
 }

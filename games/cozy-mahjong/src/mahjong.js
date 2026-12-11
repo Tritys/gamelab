@@ -1,51 +1,47 @@
-export const SYMBOLS=["🌸","🍃","🦋","🍄","🌷","⭐","🍀","🪷","🐝","🍑","🌻","🐞","🌙","🍓","🌼","🐸","🪺","🍯"];
+// Half-tile coordinates: a face occupies [x,x+2) × [y,y+2). z is physical height.
 export const MAX_LEVEL=100;
+const suits=['wan','bamboo','dot'];
+export const SYMBOLS=[...suits.flatMap(s=>Array.from({length:9},(_,i)=>`${s}${i+1}`)), 'east','south','west','north','red','green','white', ...Array.from({length:4},(_,i)=>`flower${i+1}`),...Array.from({length:4},(_,i)=>`season${i+1}`)];
+export const matchKey=s=>s?.startsWith('flower')?'flower':s?.startsWith('season')?'season':s;
+export const matches=(a,b)=>SYMBOLS.includes(a)&&SYMBOLS.includes(b)&&matchKey(a)===matchKey(b);
+export const standardDeck=()=>SYMBOLS.flatMap(s=>Array(s.startsWith('flower')||s.startsWith('season')?1:4).fill(s));
 export function isFree(b,i){const t=b[i];if(!t||t.removed)return false;let l=false,r=false;for(const u of b){if(u===t||u.removed)continue;const dx=u.x-t.x,dy=Math.abs(u.y-t.y);if(u.z>t.z&&Math.abs(dx)<2&&dy<2)return false;if(u.z===t.z&&dy<2){if(dx===-2)l=true;if(dx===2)r=true;}}return !l||!r;}
 export const getFreeIndices=b=>b.map((_,i)=>i).filter(i=>isFree(b,i));
-export function findPair(b,smart=false){
- const free=getFreeIndices(b), seen=new Map(), pairs=[];
- for(const i of free){const group=seen.get(b[i].symbol)||[];for(const j of group)pairs.push([j,i]);group.push(i);seen.set(b[i].symbol,group);}
- if(!smart||pairs.length<2)return pairs[0]||null;
- // One-step lookahead: prefer a move that leaves another pair available.
- let best=null,score=-Infinity;
- for(const p of pairs){const copy=b.map((t,i)=>({...t,removed:t.removed||p.includes(i)}));const next=getFreeIndices(copy);const value=next.length-free.length+2+(findPair(copy)||isWon(copy)?100:0)+.1*(b[p[0]].z+b[p[1]].z);if(value>score){best=p;score=value;}}
- return best;
-}
-export function removePair(b,a,c){if(a===c||!isFree(b,a)||!isFree(b,c)||b[a].symbol!==b[c].symbol)return false;b[a].removed=b[c].removed=true;return true;}
 export const isWon=b=>b.every(t=>t.removed);
-export function createLevel(n,legacy=false,version=3){if(!Number.isInteger(n)||n<1||n>MAX_LEVEL)throw new RangeError("Invalid level");const w=Math.min(10,4+2*Math.floor((n-1)/12)),h=Math.min(7,3+Math.floor((n-1)/8)),shape=legacy?n%4:n%8;let rows=[];for(let y=0;y<h;y++){let width=w;if(shape===1||shape===3)width=Math.max(2,w-2*Math.floor(Math.abs(y-(h-1)/2)));if(!legacy){if(shape===4)width=Math.max(2,w-2*(h-1-y));if(shape===5)width=y===0||y===h-1?w:Math.max(2,w-4);if(shape===6)width=Math.max(2,w-2*Math.floor(Math.abs(y-(h-1)/2)));if(shape===7)width=y%2===0?w:Math.max(2,w-4);}if(!legacy&&version>=3){if(shape===2)width=Math.max(2,w-2*y);if(shape===3)width=Math.max(2,w-2*Math.floor(Math.min(y,h-1-y)));if(shape===6)width=Math.max(2,w-2*(y%3));}rows.push([width,y,0]);}if(!legacy&&version>=3){if(n>=3)for(let y=1;y<h-1;y++){const width=Math.min(rows[y][0],rows[y+1][0])-2;if(width>=2)rows.push([width,y,1]);}if(n>=20){const y=Math.floor(h/2),a=rows.find(r=>r[2]===1&&r[1]===y-1),b=rows.find(r=>r[2]===1&&r[1]===y);const width=Math.min(a?.[0]||0,b?.[0]||0)-2;if(width>=2)rows.push([width,y,2]);}}else{if(n>=3)for(let y=1;y<h-1;y++)rows.push([Math.max(2,w-2),y,1]);if(n>=20)rows.push([Math.max(2,w-4),Math.floor(h/2),2]);}return {number:n,version:legacy?1:version,seed:7919+n*104729,rows,title:["Лунный пруд","Цветочная поляна","Бамбуковая роща","Сад бабочек","Тихая долина","Звёздная аллея","Чайный домик","Розовая заря","Солнечный холм","Сад фонарей","Лесная тропа","Радужный ручей"][(n-1)%12]};}
+export function removePair(b,a,c){if(a===c||!isFree(b,a)||!isFree(b,c)||!matches(b[a].symbol,b[c].symbol))return false;b[a].removed=b[c].removed=true;return true;}
 function seeded(seed){let state=seed>>>0;return ()=>((state=(Math.imul(state,1664525)+1013904223)>>>0)/4294967296);}
-function geometry(cfg){const b=[];for(const [w,y,z] of cfg.rows)for(let j=0;j<w;j++)b.push({id:b.length,x:2*j-w+z%2,y:2*y+z%2,z,symbol:'',removed:false});return b;}
-function constructive(cfg,b,rand){const order=[];
- if((cfg.version||2)<3){for(const [w,y,z] of [...cfg.rows].sort((a,b)=>b[2]-a[2])){const row=b.filter(t=>t.z===z&&t.y===2*y+z%2);for(let j=0;j<w/2;j++)order.push([row[j].id,row[w-1-j].id]);}return order;}
- // Every layer contains an even number of tiles. Among its remaining tiles,
- // at least two are free edges until the layer is empty. Choose random edges
- // across rows rather than always putting identical symbols at opposite ends.
- const copy=b.map(t=>({...t}));for(let z=Math.max(...b.map(t=>t.z));z>=0;z--){while(copy.some(t=>t.z===z&&!t.removed)){const free=getFreeIndices(copy).filter(i=>copy[i].z===z);if(free.length<2)throw new Error('Invalid layer geometry');const a=free.splice(Math.floor(rand()*free.length),1)[0];const c=free[Math.floor(rand()*free.length)];copy[a].removed=copy[c].removed=true;order.push([a,c]);}}
- return order;
+function shuffle(a,rng){for(let i=a.length-1;i>0;i--){const j=Math.floor(rng()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
+const names=['Черепаха','Бастион','Крепость','Цитадель','Обсидиановый храм'];
+export function createLevel(n){if(!Number.isInteger(n)||n<1||n>MAX_LEVEL)throw new RangeError('Invalid level');return {number:n,version:4,shape:(n-1)%5,seed:7919+n*104729,title:names[(n-1)%5]};}
+export function geometry(cfg){const b=[];const add=(x,y,z)=>b.push({id:b.length,x,y,z,symbol:'',removed:false});
+ const rect=(w,h,z)=>{for(let j=0;j<h;j++)for(let i=0;i<w;i++)add(2*i-w+1,2*j-h+1,z);};
+ const rows=widths=>widths.forEach((w,j)=>{for(let i=0;i<w;i++)add(2*i-w+1,2*j-widths.length+1,0);});
+ if(cfg.shape===0){rows([12,8,10,12,12,10,8,12]);add(-13,0,0);add(13,0,0);add(15,0,0);rect(6,6,1);rect(4,4,2);rect(2,2,3);rect(1,1,4);}
+ else if(cfg.shape===1){rows([8,10,12,14,14,12,10,8]);rect(8,4,1);rect(4,4,2);rect(3,2,3);rect(2,1,4);}
+ else if(cfg.shape===2){rows([10,10,12,12,12,12,10,10]);rect(8,4,1);rect(4,4,2);rect(3,2,3);rect(2,1,4);}
+ else if(cfg.shape===3){rows([14,12,10,8,8,10,12,14]);rect(8,4,1);rect(4,4,2);rect(3,2,3);rect(2,1,4);}
+ else {rect(12,8,0);rect(7,4,1);rect(4,3,2);rect(3,2,3);rect(2,1,4);}
+ if(b.length!==144)throw new Error('Bad layout');return b;
 }
-export function constructiveSolution(cfg,seed=cfg.seed){return constructive(cfg,geometry(cfg),seeded(seed));}
-export function makeBoard(cfg,seed=cfg.seed){const rand=seeded(seed),b=geometry(cfg),order=constructive(cfg,b,rand);const syms=order.map((_,i)=>SYMBOLS[i%SYMBOLS.length]);for(let i=syms.length-1;i>0;i--){const j=Math.floor(rand()*(i+1));[syms[i],syms[j]]=[syms[j],syms[i]];}order.forEach(([a,c],i)=>{b[a].symbol=b[c].symbol=syms[i];});return b;}
-// A bounded constructive search: prefer free edges in the same row, then cross-row pairs.
-export function removalPlan(b, budget=1800){
- const copy=b.map(t=>({...t})), path=[], failed=new Set();let visits=0;
- function search(){if(++visits>budget)return false;if(isWon(copy))return true;
-  const key=copy.map(t=>t.removed?'1':'0').join('');if(failed.has(key))return false;
-  const free=getFreeIndices(copy);if(free.length<2)return false;
-  const pairs=[];for(let i=0;i<free.length;i++)for(let j=i+1;j<free.length;j++){
-   const a=free[i],c=free[j],u=copy[a],v=copy[c];
-   pairs.push([a,c, (u.z+v.z)*100+(u.z===v.z&&u.y===v.y?50:0)+Math.abs(u.x-v.x)*.1]);
-  }
-  pairs.sort((a,c)=>c[2]-a[2]);
-  for(const [a,c] of pairs){if(visits>=budget)break;copy[a].removed=copy[c].removed=true;path.push([a,c]);if(search())return true;path.pop();copy[a].removed=copy[c].removed=false;}
-  failed.add(key);return false;
- }
- return search()?path:null;
+// Static blocking graph, shared by bounded geometry and matching searches.
+function graph(b){return b.map(t=>{const above=[],left=[],right=[];for(const u of b){const dx=u.x-t.x,dy=Math.abs(u.y-t.y);if(dy>=2)continue;if(u.z>t.z&&Math.abs(dx)<2)above.push(u.id);if(u.z===t.z&&dx===-2)left.push(u.id);if(u.z===t.z&&dx===2)right.push(u.id);}return {above,left,right};});}
+function searchPlan(b,{budget=2500,rng=seeded(91213),matching=false}={}){if(!b.length)return []; // IDs are not necessarily present in synthetic tests.
+ const tiles=b.map((t,id)=>({...t,id})),g=graph(tiles),live=tiles.map(t=>!t.removed),path=[],failed=new Set();let visits=0;
+ function free(i){const a=g[i];return live[i]&&!a.above.some(j=>live[j])&&(!a.left.some(j=>live[j])||!a.right.some(j=>live[j]));}
+ function search(left){if(!left)return true;if(++visits>budget)return false;const key=live.map(x=>+x).join('');if(failed.has(key))return false;
+ const f=[];for(let i=0;i<live.length;i++)if(free(i))f.push(i);if(f.length<2)return false;
+ // A little preference for higher tiles, but choose across rows AND layers.
+ const rank=new Map(f.map(i=>[i,rng()*8+tiles[i].z*1.1]));f.sort((a,c)=>rank.get(c)-rank.get(a));
+ for(let k=0;k<f.length-1;k++)for(let j=k+1;j<f.length;j++){if(visits>=budget)return false;const a=f[k],c=f[j];if(matching&&!matches(tiles[a].symbol,tiles[c].symbol))continue;live[a]=live[c]=false;path.push([a,c]);if(search(left-2))return true;path.pop();live[a]=live[c]=true;}
+ failed.add(key);return false;
+ }return search(live.filter(Boolean).length)?path:null;
 }
-export function shuffleRemaining(b,rng=Math.random){
- const counts=new Map();for(const t of b)if(!t.removed){if(!SYMBOLS.includes(t.symbol))return false;counts.set(t.symbol,(counts.get(t.symbol)||0)+1);}
- const pairs=[];for(const [s,n] of counts){if(n%2)return false;for(let i=0;i<n/2;i++)pairs.push(s);}
- const order=removalPlan(b);if(!order)return false;
- for(let i=pairs.length-1;i>0;i--){const j=Math.floor(rng()*(i+1));[pairs[i],pairs[j]]=[pairs[j],pairs[i]];}
- order.forEach(([a,c],i)=>{b[a].symbol=b[c].symbol=pairs[i];});return true;
-}
+export function removalPlan(b,budget=2500){return searchPlan(b,{budget});}
+export function constructiveSolution(cfg,seed=cfg.seed){const b=geometry(cfg);for(let i=0;i<16;i++){const p=searchPlan(b,{rng:seeded(seed+i*31337),budget:3500});if(p)return p;}throw new Error('Layout generation failed');}
+function assign(b,order,symbols,rng){const groups=new Map();for(const s of symbols){const k=matchKey(s);if(!groups.has(k))groups.set(k,[]);groups.get(k).push(s);}const pairs=[];for(const a of groups.values()){if(a.length%2)return false;shuffle(a,rng);for(let j=0;j<a.length;j+=2)pairs.push([a[j],a[j+1]]);}if(pairs.length!==order.length)return false;shuffle(pairs,rng);order.forEach(([a,c],i)=>{b[a].symbol=pairs[i][0];b[c].symbol=pairs[i][1];});return true;}
+export function makeBoard(cfg,seed=cfg.seed){const b=geometry(cfg);const order=constructiveSolution(cfg,seed);if(!assign(b,order,standardDeck(),seeded(seed^0x9e3779b9)))throw new Error('Invalid deck');return b;}
+export function findPair(b,smart=false){const free=getFreeIndices(b),pairs=[];for(let i=0;i<free.length;i++)for(let j=i+1;j<free.length;j++)if(matches(b[free[i]].symbol,b[free[j]].symbol))pairs.push([free[i],free[j]]);if(!smart||pairs.length<2)return pairs[0]||null;
+ // Bounded full matching solver when possible; fall back to a legal move, not a promise of victory.
+ const plan=searchPlan(b,{matching:true,budget:1500});if(plan?.length)return plan[0];return pairs.sort((a,c)=>(b[c[0]].z+b[c[1]].z)-(b[a[0]].z+b[a[1]].z))[0];}
+export function matchingPlan(b,budget=5000){return searchPlan(b,{matching:true,budget});}
+export function shuffleRemaining(b,rng=Math.random){const symbols=b.filter(t=>!t.removed).map(t=>t.symbol);if(symbols.some(s=>!SYMBOLS.includes(s)))return false;const p=removalPlan(b);if(!p)return false;return assign(b,p,symbols,rng);}

@@ -1,7 +1,7 @@
 export const day=(d=new Date())=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
 export const week=(date=new Date())=>{const d=new Date(date);d.setDate(d.getDate()-(d.getDay()+6)%7);return day(d);};
 const integer=(v,max=1e9)=>Number.isSafeInteger(v)?Math.max(0,Math.min(max,v)):0;
-export const TASKS=[['daily','pairs',10,'Собери 10 пар в завершённых партиях',10],['daily','wins',2,'Пройди 2 разных уровня',15],['daily','clean',1,'Пройди уровень без помощи',15],['weekly','newLevels',5,'Впервые пройди 5 уровней',50],['weekly','clean',3,'Пройди 3 уровня без помощи',40],['weekly','pairs',100,'Собери 100 пар в завершённых партиях',40],['weekly','visits',3,'Посети сад в 3 разных дня',30]];
+export const TASKS=[['daily','pairs',72,'Собери 72 пары в завершённых партиях',10],['daily','wins',2,'Пройди 2 разных уровня',15],['daily','clean',1,'Пройди уровень без помощи',15],['weekly','newLevels',5,'Впервые пройди 5 уровней',50],['weekly','clean',3,'Пройди 3 уровня без помощи',40],['weekly','pairs',360,'Собери 360 пар в завершённых партиях',40],['weekly','visits',3,'Войди в игру в 3 разных дня',30]];
 const blank=key=>({key,pairs:0,wins:0,clean:0,newLevels:0,visits:[],claimed:[],winLevels:[],cleanLevels:[]});
 export function normalizeProgress(s,now=new Date()){
  const p={stars:{},pairs:0,time:0,streak:0,lastVisit:'',petDay:'',adDay:'',adCount:0,adLast:0,tutorial:false,music:true,volume:0.45,animations:true,vibration:true,daily:blank(day(now)),weeklyTasks:blank(week(now))};
