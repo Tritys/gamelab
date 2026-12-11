@@ -41,7 +41,7 @@ export const qualityPrice=(s,id,q)=>Math.max(1,Math.round(sellPrice(s,id)*qualit
 function reconcile(s,id){const a=s.qualityStock[id];if(a.reduce((x,y)=>x+y,0)!==s.stock[id])s.qualityStock[id]=[0,s.stock[id],0];return s.qualityStock[id];}
 export function stockValue(s,id,n=s.stock[id]){const a=reconcile(s,id);let value=0;for(let q=0;q<3;q++){const k=Math.min(n,a[q]);value+=k*qualityPrice(s,id,q);n-=k;}return value;}
 function take(s,id,n){const value=stockValue(s,id,n),a=s.qualityStock[id];s.stock[id]-=n;for(let q=0;q<3;q++){const k=Math.min(n,a[q]);a[q]-=k;n-=k;}return value;}
-export const reserved=(s,id)=>Math.min(s.stock[id],Math.max(s.location===4&&id===recipes.length-1&&!s.finalServed?1:0,s.orders.filter(o=>o.recipe===id).reduce((a,o)=>a+o.qty,0)));
+export const reserved=(s,id)=>Math.min(s.stock[id],(s.location===4&&id===recipes.length-1&&!s.finalServed?1:0)+s.orders.filter(o=>o.recipe===id).reduce((a,o)=>a+o.qty,0));
 export const batchDuration=(s,id)=>duration(s,id)*(s.heat<40?1.4:1);
 export function tick(s,dt,now=Date.now()){dt=clamp(dt,0,28800);rollDay(s,now);s.playSeconds+=dt;const boosted=Math.min(dt,s.boost);earn(s,passive(s)*(dt+boosted));s.boost=Math.max(0,s.boost-dt);let changed=false;
  if(s.workers.reduce((a,b)=>a+b,0)>=2){s.autoProgress+=dt;const interval=autoInterval(s),n=Math.floor(s.autoProgress/interval);if(n){s.autoProgress-=n*interval;s.served+=n;s.autoServed+=n;earn(s,n*Math.round(recipes[s.location*6].price*.8));changed=true;}}

@@ -1,0 +1,31 @@
+import {LEVELS,generate} from './levels.js';
+import {isSolved} from './puzzle.js';
+export const KEY='alien-alchemy-v3'; // Preserve existing 2.0 profiles.
+const int=(x,max=1e8)=>Number.isInteger(x)&&x>=0?Math.min(x,max):0;
+const defs=new Map(LEVELS.map(l=>[l.id,l]));
+const dates=/^\d{4}-\d{2}-\d{2}$/;
+const date=x=>typeof x==='string'&&dates.test(x)?x:'';
+export const campaignId=id=>/^[0-3]:(?:[1-9]|1\d|20)$/.test(id);
+export function defFor(id){if(typeof id!=='string')return null;if(!defs.has(id)&&/^daily:\d{4}-\d{2}-\d{2}$/.test(id)){const d=generate(2,20,Number(id.slice(6).replaceAll('-','')));if(defs.size>110)for(const k of defs.keys()){if(k.startsWith('daily:')){defs.delete(k);break}}defs.set(id,{...d,id,hidden:true});}return defs.get(id)||null;}
+export function valid(t,d){if(!d||!Array.isArray(t)||t.length!==d.colors+2)return false;const counts=Array(d.colors).fill(0);for(const a of t){if(!Array.isArray(a)||a.length>4)return false;for(const c of a){if(!Number.isInteger(c)||c<0||c>=d.colors)return false;counts[c]++}}return counts.every(c=>c===4)}
+export function normalize(raw={}){
+ raw=raw&&typeof raw==='object'?raw:{};
+ const s={version:4,records:{},front:[1,1,1,1],active:0,coins:int(raw.coins),sound:raw.sound!==false,theme:[1,2,3].includes(raw.theme)?raw.theme:1,owned:[1,...[2,3].filter(x=>Array.isArray(raw.owned)&&raw.owned.includes(x))],hints:raw.hints===undefined?2:int(raw.hints,100000),undos:raw.undos===undefined?2:int(raw.undos,100000),noAds:raw.noAds===true,receipts:Array.isArray(raw.receipts)?[...new Set(raw.receipts.filter(x=>typeof x==='string'&&x.length<=512))]:[],grants:Object.create(null),day:date(raw.day),dailyCount:int(raw.dailyCount,80),dailyClaim:raw.dailyClaim===true,dailyDone:Array.isArray(raw.dailyDone)?[...new Set(raw.dailyDone.filter(campaignId))].slice(0,80):[],visits:date(raw.visits),updated:int(raw.updated,Number.MAX_SAFE_INTEGER),session:null,win:null,legacy:raw.legacy?{completed: int(raw.legacy.completed??raw.legacy.completedLevels?.length,30)}:null,adLast:int(raw.adLast,Number.MAX_SAFE_INTEGER),dailyTotal:int(raw.dailyTotal),profile:typeof raw.profile==='string'?raw.profile:'',tutorial:raw.tutorial===true};
+ for(const [token,id] of Object.entries(raw.grants||{}))if(s.receipts.includes(token)&&['help_pack','no_ads'].includes(id))s.grants[token]=id;
+ const dailyEntries=Object.entries(raw.records||{}).filter(([id])=>/^daily:\d{4}-\d{2}-\d{2}$/.test(id)).sort(([a],[b])=>b.localeCompare(a)).slice(0,35);
+ for(const [id,r] of [...Object.entries(raw.records||{}).filter(([id])=>campaignId(id)),...dailyEntries])if(r&&Number.isInteger(r.moves)&&r.moves>=0)s.records[id]={moves:int(r.moves),stars:Math.min(3,Math.max(1,int(r.stars))),score:int(r.score,100000)};
+ for(let m=0;m<4;m++){let n=1;while(n<20&&s.records[`${m}:${n}`])n++;s.front[m]=n;}s.active=Math.min(3,int(raw.active));if(!s.owned.includes(s.theme))s.theme=1;
+ const p=raw.session,d=p&&defFor(p.id);if(d&&valid(p.tubes,d)&&!isSolved(p.tubes)&&(!campaignId(p.id)||d.n<=s.front[d.mode]))s.session={id:p.id,tubes:p.tubes,moves:int(p.moves),history:Array.isArray(p.history)?p.history.filter(t=>valid(t,d)&&!isSolved(t)).slice(-100):[],revealed:Array.isArray(p.revealed)?[...new Set(p.revealed.filter(i=>Number.isInteger(i)&&i>=0&&i<d.colors+2))]:[]};
+ const w=raw.win;if(!s.session&&w&&s.records[w.id]&&Number.isInteger(w.moves)&&w.moves>=0)s.win={id:w.id,moves:w.moves,score:int(w.score),stars:Math.min(3,Math.max(1,int(w.stars))),bonus:w.bonus===true,first:w.first===true};
+ return s;
+}
+export function load(key=KEY){try{const x=localStorage.getItem(key);if(x)return normalize(JSON.parse(x));if(key===KEY){const old=localStorage.getItem('alchemy-sort-save-v2')||localStorage.getItem('alchemy-sort-save-v1');if(old){const legacy=JSON.parse(old);return normalize({legacy,sound:legacy.soundEnabled,coins:(legacy.completedLevels?.length||0)*25})}}}catch{}return normalize()}
+export function merge(a,b){if(!b)return normalize(a);a=normalize(a);b=normalize(b);const s=normalize(b.updated>a.updated?b:a),other=b.updated>a.updated?a:b;for(const [id,r] of Object.entries({...a.records,...b.records})){const x=a.records[id],y=b.records[id];s.records[id]=x&&y?{moves:Math.min(x.moves,y.moves),stars:Math.max(x.stars,y.stars),score:Math.max(x.score,y.score)}:r;}
+ // Preserve grants that are absent from the newer profile. No receipt is ever consumed twice.
+ for(const token of other.receipts)if(!s.receipts.includes(token)){const product=other.grants[token];if(product==='help_pack'){s.hints+=10;s.undos+=10}if(product)s.grants[token]=product;s.receipts.push(token)}
+ s.noAds=a.noAds||b.noAds;s.owned=[...new Set([...a.owned,...b.owned])];s.visits=[a.visits,b.visits].sort().at(-1);s.adLast=Math.max(a.adLast,b.adLast);s.dailyTotal=Math.max(a.dailyTotal,b.dailyTotal);if(a.day===b.day){s.dailyDone=[...new Set([...a.dailyDone,...b.dailyDone])];s.dailyCount=Math.max(a.dailyCount,b.dailyCount,s.dailyDone.length);s.dailyClaim=a.dailyClaim||b.dailyClaim}else{const latest=a.day>b.day?a:b;s.day=latest.day;s.dailyDone=latest.dailyDone;s.dailyCount=latest.dailyCount;s.dailyClaim=latest.dailyClaim}return normalize(s)}
+export function finish(s,id,moves,score,stars){const old=s.records[id];s.records[id]={moves:Math.min(old?.moves??Infinity,moves),score:Math.max(old?.score??0,score),stars:Math.max(old?.stars??0,stars)};s.session=null;s.win={id,moves,score,stars,bonus:false,first:!old};if(campaignId(id)&&!s.dailyDone.includes(id)){s.dailyDone.push(id);s.dailyCount++}if(!old){s.coins+=25;if(!campaignId(id))s.dailyTotal++}return normalize(s)}
+export const campaignCount=s=>Object.keys(s.records).filter(campaignId).length;
+export const campaignScore=s=>Object.entries(s.records).filter(([id])=>campaignId(id)).reduce((a,[,r])=>a+r.score,0);
+export function resultFor(d,moves){const target=d.solution.length+5;return {score:500+10*Math.min(moves,target)+20*Math.max(0,target-moves),stars:moves<=target?2:1,target};}
+export function grantPurchase(s,r){if(!r||typeof r.purchaseToken!=='string'||r.purchaseToken.length>512||!['no_ads','help_pack'].includes(r.productID))return false;if(r.productID==='no_ads')s.noAds=true;if(!s.receipts.includes(r.purchaseToken)){if(r.productID==='help_pack'){s.hints+=10;s.undos+=10}s.receipts.push(r.purchaseToken);s.grants[r.purchaseToken]=r.productID;}return true;}
