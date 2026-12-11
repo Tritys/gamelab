@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 720">
+  <defs>
+    <linearGradient id="ocean" x2="0" y2="1"><stop stop-color="#79d4df"/><stop offset="1" stop-color="#379db9"/></linearGradient>
+    <linearGradient id="land" x2="0" y2="1"><stop stop-color="#a6df79"/><stop offset="1" stop-color="#58ad61"/></linearGradient>
+    <filter id="shadow"><feGaussianBlur stdDeviation="10"/></filter>
+  </defs>
+  <rect width="1280" height="720" fill="url(#ocean)"/>
+  <g fill="none" stroke="#b5edf0" stroke-width="5" opacity=".35"><path d="M45 120q45-28 90 0t90 0m820 58q45-28 90 0t90 0M80 580q45-28 90 0t90 0m800-46q45-28 90 0t90 0"/></g>
+  <ellipse cx="656" cy="394" rx="535" ry="290" fill="#287f9b" opacity=".22" filter="url(#shadow)"/>
+  <ellipse cx="650" cy="370" rx="535" ry="292" fill="#e9ca8c"/>
+  <ellipse cx="650" cy="356" rx="495" ry="255" fill="url(#land)"/>
+  <ellipse cx="570" cy="325" rx="350" ry="170" fill="#8bcf6e" opacity=".45"/>
+  <path d="M250 475q90-145 226-90t186-32 216-50" fill="none" stroke="#e5c786" stroke-width="24" stroke-linecap="round" opacity=".8"/>
+  <g transform="translate(360 270)"><ellipse cy="40" rx="38" ry="12" fill="#315d42" opacity=".22"/><rect x="-8" y="0" width="16" height="45" rx="5" fill="#87532f"/><circle cx="-13" cy="-20" r="35" fill="#237c49"/><circle cx="21" cy="-27" r="42" fill="#2b9852"/><circle cy="-55" r="31" fill="#49b765"/></g>
+  <g transform="translate(900 290)"><ellipse cy="40" rx="38" ry="12" fill="#315d42" opacity=".22"/><rect x="-8" y="0" width="16" height="45" rx="5" fill="#87532f"/><circle cx="-13" cy="-20" r="35" fill="#237c49"/><circle cx="21" cy="-27" r="42" fill="#2b9852"/><circle cy="-55" r="31" fill="#49b765"/></g>
+  <g transform="translate(735 245)"><ellipse cy="50" rx="37" ry="12" fill="#315d42" opacity=".2"/><rect x="-4" y="0" width="8" height="37" rx="4" fill="#a96a3d"/><ellipse cy="-1" rx="20" ry="24" fill="#418fd1"/><circle cy="-28" r="15" fill="#f2bd88"/><path d="M-14-31q4-22 29-12l4 15z" fill="#71442f"/><path d="M-20-42q20-18 40 0v7h-40z" fill="#dfa64d"/></g>
+  <g transform="translate(550 440)"><ellipse cy="21" rx="45" ry="14" fill="#315d42" opacity=".23"/><circle cy="1" r="24" fill="#77766c"/><path d="M-14 15Q-5-30 5-6Q20-25 14 15Z" fill="#e46b32"/><path d="M-7 14Q0-18 7 14Z" fill="#ffdf79"/></g>
+  <g transform="translate(1024 470)"><ellipse rx="48" ry="19" fill="#99613b"/><ellipse cy="-7" rx="35" ry="14" fill="#c58f5a"/><path d="M0-18V-80M0-72L40-30H0Z" fill="#fff4d8" stroke="#9c6942" stroke-width="5"/></g>
+  <g transform="translate(95 78)"><rect width="420" height="130" rx="26" fill="#fff7df" opacity=".94"/><text x="28" y="59" font-family="Arial,sans-serif" font-size="48" font-weight="900" letter-spacing="3" fill="#24513d">LAST ISLAND</text><text x="30" y="94" font-family="Arial,sans-serif" font-size="18" font-weight="700" letter-spacing="4" fill="#79906a">SURVIVAL · CRAFT · BUILD</text></g>
+  <g transform="translate(98 636)"><rect width="336" height="48" rx="17" fill="#fff7df" opacity=".94"/><text x="22" y="31" font-family="Arial,sans-serif" font-size="17" font-weight="800" fill="#356247">СОБИРАЙ · СТРОЙ · ВЫЖИВАЙ</text></g>
+</svg>
