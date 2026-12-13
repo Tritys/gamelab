@@ -1,0 +1,28 @@
+ПОЛЬЗОВАТЕЛЬСКОЕ ЛИЦЕНЗИОННОЕ СОГЛАШЕНИЕ / EULA
+«Оплот Бездны» / Abyss Bastion, версия 1.0.4
+Редакция: 2026-12-12
+Правообладатель: [ФИО или официальное наименование правообладателя].
+Контакт: [адрес электронной почты].
+
+1. Право пользования. При предоставлении игры правообладателем или уполномоченной площадкой пользователь получает безвозмездное неисключительное право запускать и использовать игру в личных некоммерческих целях во всех странах, где такое предоставление законно, в течение срока законной охраны соответствующих прав. При доступе через площадку действуют также условия предоставления доступа и сублицензии этой площадки. Право пользоваться игрой не гарантирует бессрочную доступность серверов, рекламы или иных сетевых функций.
+2. Разрешено запускать игру в браузере и осуществлять необходимое для этого техническое копирование. Разрешено делать скриншоты и публиковать обычные записи игрового процесса, включая обзоры с монетизацией, если они не заменяют распространение самой игры, не вводят в заблуждение относительно связи с правообладателем и не нарушают права третьих лиц.
+3. Без отдельного разрешения запрещены перепубликация игры на других сайтах, продажа её копий, распространение извлечённых ресурсов или исходного кода, коммерческое переиспользование кода и ресурсов, выдача игры за свою, вмешательство в работу рейтингов, получение рекламных наград обманным способом. Ограничения применяются только в пределах закона; законные исключения, включая необходимые для совместимости действия, сохраняются.
+4. Игровые золото и кристаллы — условные игровые единицы, не имеющие денежной стоимости, не подлежащие обмену на деньги и не являющиеся платёжными средствами. Рекламные функции предоставляются площадкой. Награды за рекламу зависят от успешного завершения предусмотренного механикой просмотра.
+5. Прогресс может храниться на устройстве и синхронизироваться с сервисами площадки. Удаление данных браузера, ошибки сети и прекращение работы сервисов могут повлиять на сохранность прогресса. Информация об обработке данных должна предоставляться отдельно в актуальной политике конфиденциальности. Условия площадки и её политика применяются к её собственным сервисам.
+6. Игра может обновляться. Функции могут изменяться по техническим, правовым и эксплуатационным причинам при соблюдении обязательных требований законодательства. Прекращение поддержки не отменяет уже возникших обязательных прав пользователя.
+7. При существенном нарушении соглашения правообладатель может прекратить предоставленные им права в установленном законом порядке. Пользователь вправе прекратить использование игры в любое время.
+8. Игра предоставляется в доступном состоянии. В пределах, допускаемых законом, бесперебойная работа и отсутствие ошибок не гарантируются. Ничто в соглашении не ограничивает обязательные права потребителей и ответственность, которую нельзя исключить по закону.
+9. Права на сторонние компоненты регулируются отдельно. Соглашение не ограничивает права, предоставленные пользователю непосредственно уполномоченной платформой или законодательством. Споры разрешаются в соответствии с применимым правом и обязательными правилами подсудности.
+10. Вопросы и запросы разрешений направляются правообладателю по указанному контакту.
+
+ENGLISH VERSION
+1. The rights holder or an authorized platform grants the user a royalty-free, non-exclusive right to play the game for personal, non-commercial purposes in territories where it may lawfully be offered, for the period of legal protection of the relevant rights. Platform access and sublicense terms also apply. This grant does not guarantee permanent availability of online services.
+2. Browser execution and necessary technical copies are permitted. Ordinary gameplay screenshots, videos and reviews, including monetized reviews, are permitted provided they do not substitute for distribution of the game, misrepresent affiliation or violate third-party rights.
+3. Unauthorized rehosting, sale of game copies, distribution of extracted assets or source code, commercial reuse of code or assets, misrepresentation of ownership, leaderboard manipulation and fraudulent ad rewards are prohibited to the extent permitted by law. Mandatory exceptions remain unaffected.
+4. In-game gold and crystals have no monetary value and cannot be redeemed for money. Advertising services are provided by the platform; ad rewards depend on successful completion of the applicable game mechanic.
+5. Progress may be stored locally and synchronized with platform services. Browser data deletion, network errors or service discontinuation may affect saves. Data processing must be described in a separate, current privacy notice. The platform's own terms and privacy policy apply to its services.
+6. The game may be updated and features may change for technical, legal or operational reasons, subject to mandatory law. Ending support does not cancel accrued statutory rights.
+7. Material breaches may result in termination of rights granted by the rights holder as permitted by law. Users may stop playing at any time.
+8. The game is provided as available. Uninterrupted operation and error-free performance are not guaranteed to the extent allowed by law. Mandatory consumer rights and non-excludable liability remain unaffected.
+9. Third-party terms apply separately. This EULA does not restrict rights granted directly by authorized platforms or mandatory law. Disputes are governed by applicable law and mandatory jurisdiction rules.
+10. Contact the rights holder above for questions and permissions.

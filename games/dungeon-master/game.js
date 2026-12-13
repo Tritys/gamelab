@@ -1,15 +1,15 @@
 (()=>{
-const VERSION = '1.0.3', REPAIR_COST = 35;
+const VERSION = '1.0.4', REPAIR_COST = 35;
 const W = 12, H = 7, T = 64, MAX_LEVEL = 24;
 const biomes = [['crypt', 'Забытые катакомбы', 'Forgotten crypts', '#252c39', '#3e4655', '#a5b7cc'], ['mush', 'Грибные пещеры', 'Fungal caves', '#21392f', '#365443', '#a3e697'], ['lava', 'Огненные шахты', 'Ember mines', '#412927', '#654239', '#ffab68'], ['void', 'Цитадель Бездны', 'Abyss citadel', '#30233e', '#493657', '#cf9cff']];
 // id, ru, en, kind, cost, damage, range (tiles), interval, unlock, color, description RU/EN
 const items = [
     ['goblin', 'Гоблин', 'Goblin', 'monster', 65, 12, 2.1, .65, 1, '#93d16a', 'Быстрые удары по переднему герою (приоритет можно менять)', 'Fast attacks against the leading hero (priority configurable)'],
     ['spikes', 'Шипы', 'Spikes', 'trap', 45, 30, .55, 2.0, 1, '#e5bf84', 'Наносят урон одному герою рядом каждые 2 сек.', 'Damages one nearby hero every 2 seconds'],
-    ['mine', 'Казна', 'Treasury', 'room', 65, 0, 0, 3, 1, '#f2ca65', 'Приносит 14 золота каждые 3 сек. за уровень', 'Produces 14 gold per level every 3 seconds'],
+    ['mine', 'Казна', 'Treasury', 'room', 65, 0, 0, 3, 1, '#f2ca65', 'Приносит 14 золота за ранг: первое начисление сразу, затем каждые 3 сек. боя', 'Produces 14 gold per rank: first payment immediately, then every 3 combat seconds'],
     ['skeleton', 'Скелет', 'Skeleton', 'monster', 95, 27, 2.7, .95, 2, '#e8e1c4', 'Стреляет из лука по героям', 'Ranged attacks against heroes'],
     ['frost', 'Ледяная руна', 'Frost rune', 'trap', 70, 12, 1.3, 1.3, 3, '#87dfff', 'Замедляет всех героев поблизости на 2 секунды', 'Slows all nearby heroes for 2 seconds'],
-    ['altar', 'Алтарь', 'Altar', 'room', 95, 0, 0, 3, 4, '#b59bff', 'Восстанавливает 7 маны за ранг каждые 3 сек.', 'Restores 7 mana per rank every 3 seconds'],
+    ['altar', 'Алтарь', 'Altar', 'room', 95, 0, 0, 3, 4, '#b59bff', 'Восстанавливает 7 маны за ранг: сразу при первой активации, затем каждые 3 сек. боя', 'Restores 7 mana per rank: immediately on first activation, then every 3 combat seconds'],
     ['orc', 'Орк', 'Orc', 'monster', 130, 47, 1.7, 1.05, 5, '#77c492', 'Сильная атака, оглушает цель', 'Heavy attack briefly stuns'],
     ['fire', 'Огненная руна', 'Fire rune', 'trap', 120, 47, 1.05, 2.2, 6, '#ff875a', 'Урон всем героям поблизости', 'Damages all nearby heroes'],
     ['witch', 'Колдунья', 'Witch', 'monster', 155, 48, 3.2, 1.2, 7, '#c7a2ef', 'Магия обходит физическую броню; маги устойчивы к магии', 'Magic bypasses physical armor; mages resist magic'],
@@ -51,9 +51,9 @@ function wavePlan(level, wave, endless = false) { const n = Math.min(endless ? 3
 
 const clamp = (n, a, b) => Math.max(a, Math.min(b, n));
 const int = (n, a, b, d = a) => Number.isFinite(n) ? clamp(Math.floor(n), a, b) : d;
-function fresh() { return { version: 1, updated: 0, revision: 0, trialBest: 0, campaignBest: 0, records: {}, difficultyStats: {}, trialMilestone: 0, gems: 0, levels: {}, perks: { power: 0, wealth: 0, heart: 0, mana: 0 }, stats: { wins: 0, kills: 0, built: 0, bosses: 0, completed: 0, research: 0, trial: 0, perfect: 0, losses: 0, spells: 0, time: 0 }, tutorialDone: false, lastDailyAt: 0, claimed: [], best: 0, settings: { sound: true, music: false, lang: 'auto' }, run: null }; }
+function fresh() { return { version: 1, updated: 0, revision: 0, trialBest: 0, campaignBest: 0, records: {}, difficultyStats: {}, trialMilestone: 0, trialPaid: 0, gems: 0, levels: {}, perks: { power: 0, wealth: 0, heart: 0, mana: 0 }, stats: { wins: 0, kills: 0, built: 0, bosses: 0, completed: 0, research: 0, trial: 0, perfect: 0, losses: 0, spells: 0, time: 0 }, tutorialDone: false, lastDailyAt: 0, claimed: [], best: 0, settings: { sound: true, music: false, effects: 'auto', lang: 'auto' }, run: null }; }
 function normalize(raw) { const p = fresh(); if (!raw || typeof raw !== 'object')
-    return p; p.updated = int(raw.updated, 0, Number.MAX_SAFE_INTEGER); p.revision = int(raw.revision, 0, Number.MAX_SAFE_INTEGER); p.trialBest = int(raw.trialBest, 0, 999999999); p.campaignBest = int(raw.campaignBest, 0, 999999999); p.trialMilestone = int(raw.trialMilestone, 0, 30); for (const d of Object.keys(DIFF)) {
+    return p; p.updated = int(raw.updated, 0, Number.MAX_SAFE_INTEGER); p.revision = int(raw.revision, 0, Number.MAX_SAFE_INTEGER); p.trialBest = int(raw.trialBest, 0, 999999999); p.campaignBest = int(raw.campaignBest, 0, 999999999); p.trialMilestone = int(raw.trialMilestone, 0, 30); p.trialPaid = int(raw.trialPaid, 0, 21, Math.round((p.trialMilestone >= 30 ? 15 : p.trialMilestone >= 20 ? 7 : p.trialMilestone >= 10 ? 3 : 0) * 1.15)); for (const d of Object.keys(DIFF)) {
     p.difficultyStats[d] = { wins: int(raw.difficultyStats?.[d]?.wins, 0, 99999999), losses: int(raw.difficultyStats?.[d]?.losses, 0, 99999999) };
     for (let i = 1; i <= MAX_LEVEL; i++) {
         const key = d + ":" + i;
@@ -66,7 +66,7 @@ function normalize(raw) { const p = fresh(); if (!raw || typeof raw !== 'object'
     const s = int(raw.levels?.[i], 0, 3);
     if (s)
         p.levels[i] = s;
-} p.stats.completed = Object.keys(p.levels).length; p.stats.research = Object.values(p.perks).reduce((a, b) => a + b, 0); p.tutorialDone = raw.tutorialDone === true; p.lastDailyAt = int(raw.lastDailyAt, 0, Number.MAX_SAFE_INTEGER); p.claimed = Object.keys(ACH).filter(k => Array.isArray(raw.claimed) && raw.claimed.includes(k)); p.settings = { sound: raw.settings?.sound !== false, music: raw.settings?.music === true, lang: ['ru', 'en', 'auto'].includes(raw.settings?.lang) ? raw.settings.lang : 'auto' }; try {
+} p.stats.completed = Object.keys(p.levels).length; p.stats.research = Object.values(p.perks).reduce((a, b) => a + b, 0); p.tutorialDone = raw.tutorialDone === true; p.lastDailyAt = int(raw.lastDailyAt, 0, Number.MAX_SAFE_INTEGER); p.claimed = Object.keys(ACH).filter(k => Array.isArray(raw.claimed) && raw.claimed.includes(k)); p.settings = { sound: raw.settings?.sound !== false, music: raw.settings?.music === true, effects: ['auto','full','low'].includes(raw.settings?.effects) ? raw.settings.effects : 'auto', lang: ['ru', 'en', 'auto'].includes(raw.settings?.lang) ? raw.settings.lang : 'auto' }; try {
     if (raw.run && ['prep', 'battle'].includes(raw.run.phase))
         p.run = restore(raw.run, p).snapshot();
 }
@@ -110,11 +110,16 @@ class Game {
         this.hp = Math.min(this.maxHp, this.hp + 32);
     else
         for (const e of this.enemies) {
-            if (id === 'meteor')
-                this.hit(e, 65 + this.level * 3, true);
-            else
-                e.slow = Math.max(e.slow, e.id === "rogue" ? 3 : 5);
-        } this.effects.push({ kind: id, ttl: .8 }); return true; }
+            if (e.hp <= 0) continue;
+            const [x,y] = this.pos(e);
+            if (id === 'meteor') {
+                const hp = e.hp; this.hit(e, 65 + this.level * 3, true);
+                this.effects.push({kind:'meteor-hit', x,y, damage:Math.ceil(hp-Math.max(0,e.hp)), ttl:.65});
+            } else {
+                e.slow = Math.max(e.slow, e.id === 'rogue' ? 3 : 5);
+                this.effects.push({kind:'freeze-hit',x,y,ttl:.55});
+            }
+        } this.collectKills(); this.effects.push({ kind: id, ttl: .8 }); this.trimEffects(); return true; }
     tick(dt) { if (this.phase !== 'battle' || !Number.isFinite(dt) || dt <= 0)
         return; this.stepRemainder += Math.min(dt, .25); while (this.stepRemainder + 1e-9 >= 1 / 60 && this.phase === "battle") {
         this.stepRemainder = Math.max(0, this.stepRemainder - 1 / 60);
@@ -155,7 +160,7 @@ class Game {
             if (!['fire', 'golem', 'dragon', 'venom', 'frost'].includes(b.id))
                 targets = targets.slice(0, 1);
             for (const e of targets) {
-                this.hit(e, dmg, ['witch', 'fire', 'dragon', 'venom', 'frost'].includes(b.id));
+                const hpBefore=e.hp; this.hit(e, dmg, ['witch', 'fire', 'dragon', 'venom', 'frost'].includes(b.id));
                 if (b.id === 'frost')
                     e.slow = Math.max(e.slow, e.id === 'rogue' ? 1.2 : 2);
                 if (b.id === 'orc' && e.stunGuard <= 0) {
@@ -165,7 +170,7 @@ class Game {
                 if (b.id === 'venom')
                     e.poison = Math.max(e.poison, 3);
                 const [x, y] = this.pos(e);
-                this.effects.push({ kind: 'shot', id: b.id, uid: e.uid, x: b.x, y: b.y, tx: x, ty: y, color: a.color, ttl: .18 });
+                this.effects.push({ kind: 'shot', id: b.id, uid: e.uid, x: b.x, y: b.y, tx: x, ty: y, color: a.color, damage: Math.ceil(hpBefore-Math.max(0,e.hp)), ttl: .32 });
             }
             b.cd = a.interval;
         }
@@ -191,21 +196,11 @@ class Game {
                 this.escaped++;
                 this.waveEscaped++;
                 this.hp = Math.max(0, this.hp - ENEMIES[e.id].hit);
+                this.effects.push({kind:"heart-hit",x:this.path.at(-1)[0],y:this.path.at(-1)[1],damage:ENEMIES[e.id].hit,ttl:.55});
             }
         }
-        for (const e of this.enemies) {
-            if (e.hp <= 0 && !e.escaped) {
-                this.gold += Math.round(ENEMIES[e.id].gold * DIFF[this.diff].reward);
-                this.kills++;
-                this.waveKills++;
-                const [x, y] = this.pos(e);
-                this.effects.push({ kind: "death", x, y, color: ENEMIES[e.id].color, ttl: .32 });
-                if (e.id === 'boss')
-                    this.bosses++;
-                this.score += e.id === 'boss' ? 500 : 50;
-            }
-        }
-        this.enemies = this.enemies.filter(e => e.hp > 0 && !e.escaped);
+        this.collectKills();
+        this.trimEffects();
         if (this.hp <= 0) {
             this.finish(false);
             return;
@@ -228,11 +223,33 @@ class Game {
             this.phase = 'prep';
         }
     }
+    trimEffects() { if (this.effects.length > 240) this.effects.splice(0, this.effects.length - 240); }
+    collectKills() {
+        for (const e of this.enemies) {
+            if (e.hp <= 0 && !e.escaped) {
+                this.gold += Math.round(ENEMIES[e.id].gold * DIFF[this.diff].reward);
+                this.kills++;
+                this.waveKills++;
+                const [x, y] = this.pos(e);
+                this.effects.push({ kind: "death", x, y, color: ENEMIES[e.id].color, id:e.id, uid:e.uid, ttl: .48 });
+                if (e.id === 'boss')
+                    this.bosses++;
+                this.score += e.id === 'boss' ? 500 : 50;
+            }
+        }
+        this.enemies = this.enemies.filter(e => e.hp > 0 && !e.escaped);
+    }
     finish(win) { if (this.settled)
         return; this.phase = win ? 'won' : 'lost'; this.settled = true; const p = this.p; p.run = null; if (win && this.escaped === 0)
         p.stats.perfect++; p.stats.kills += this.kills; p.stats.built += win ? this.buildings.length : 0; p.stats.spells += this.spells; p.stats.time += Math.floor(this.elapsed); p.difficultyStats[this.diff] ??= { wins: 0, losses: 0 }; p.difficultyStats[this.diff][win ? "wins" : "losses"]++; if (!win)
-        p.stats.losses++; p.stats.bosses += this.bosses; const factor = { easy: 1, normal: 1.15, hard: 1.35 }[this.diff]; const milestone = win && this.endless ? 30 : this.completedWaves >= 30 ? 30 : this.completedWaves >= 20 ? 20 : this.completedWaves >= 10 ? 10 : 0; const tier = n => n >= 30 ? 15 : n >= 20 ? 7 : n >= 10 ? 3 : 0; this.reward = this.endless ? (win ? (p.trialMilestone >= 30 ? Math.round(15 * factor) : Math.round(15 * factor) - Math.round(tier(p.trialMilestone) * factor)) : Math.max(0, Math.round(tier(milestone) * factor) - Math.round(tier(p.trialMilestone) * factor))) : win ? Math.round((p.levels[this.level] ? 1 : 3 + Math.floor((this.level - 1) / 8)) * factor) : 0; if (this.endless)
-        p.trialMilestone = Math.max(p.trialMilestone, milestone); if (win && !this.endless) {
+        p.stats.losses++; p.stats.bosses += this.bosses; const factor = { easy: 1, normal: 1.15, hard: 1.35 }[this.diff]; const milestone = win && this.endless ? 30 : this.completedWaves >= 30 ? 30 : this.completedWaves >= 20 ? 20 : this.completedWaves >= 10 ? 10 : 0; const tier = n => n >= 30 ? 15 : n >= 20 ? 7 : n >= 10 ? 3 : 0; if (this.endless) {
+        const target = Math.round(tier(milestone) * factor);
+        // Existing milestone payments are credited in absolute gems, not recalculated at a new difficulty.
+        this.reward = win && p.trialMilestone >= 30 ? target : Math.max(0, target - p.trialPaid);
+        if (!win && milestone <= p.trialMilestone) this.reward = 0;
+        if (p.trialMilestone < 30) p.trialPaid += this.reward;
+        p.trialMilestone = Math.max(p.trialMilestone, milestone);
+    } else this.reward = win ? Math.round((p.levels[this.level] ? 1 : 3 + Math.floor((this.level - 1) / 8)) * factor) : 0; if (win && !this.endless) {
         const stars = this.hp >= this.maxHp * .85 ? 3 : this.hp >= this.maxHp * .5 ? 2 : 1;
         this.stars = stars;
         const old = p.levels[this.level] || 0;
@@ -251,7 +268,7 @@ class Game {
     } p.best = Math.max(p.best, p.campaignBest, p.trialBest); }
     bonusReward() { if (!this.settled || this.phase !== 'won' || this.bonus || this.reward <= 0)
         return false; this.bonus = true; this.p.gems += this.reward; return true; }
-    snapshot() { const { p, path, pathSet, effects, undoBuild, ...s } = this; return JSON.parse(JSON.stringify(s)); }
+    snapshot() { const { p, path, pathSet, effects, undoBuild, ...s } = this; return JSON.parse(JSON.stringify({...s, undoAt: undoBuild ? [undoBuild.x,undoBuild.y] : null})); }
 }
 function restore(s, p) { if (!s || !Number.isInteger(s.level) || s.level < 1 || s.level > MAX_LEVEL || !Object.hasOwn(DIFF, s.diff) || !['prep', 'battle', 'won', 'lost'].includes(s.phase))
     throw Error('invalid run'); const g = new Game(p, s.level, s.diff, s.endless === true); g.phase = s.phase; g.wave = int(s.wave, 1, g.waveLimit); g.gold = int(s.gold, 0, 999999); g.hp = clamp(Number.isFinite(s.hp) ? s.hp : g.maxHp, 0, g.maxHp); g.mana = clamp(Number.isFinite(s.mana) ? s.mana : g.maxMana, 0, g.maxMana); for (const k of ['kills', 'bosses', 'built', 'score', 'reward', 'stars', 'nextId', 'escaped', 'waveEscaped', 'completedWaves', 'spells', 'waveKills', 'finalScore'])
@@ -265,9 +282,10 @@ function restore(s, p) { if (!s || !Number.isInteger(s.level) || s.level < 1 || 
     used.add(`${b.x},${b.y}`);
     const rank = int(b.rank, 1, 3);
     g.buildings.push({ id: b.id, x: b.x, y: b.y, rank, cd: clamp(Number(b.cd) || 0, 0, 10), spent: Math.min(a.cost + Array.from({ length: rank - 1 }, (_, i) => Math.ceil(a.cost * (1 + .35 * i))).reduce((x, y) => x + y, 0), Math.max(a.cost, int(b.spent, a.cost, 100000, a.cost))), priority: ["first", "near", "strong"].includes(b.priority) ? b.priority : "first" });
-} if (g.phase === 'battle') {
+} if (g.phase === 'prep' && Array.isArray(s.undoAt)) g.undoBuild = g.buildings.find(b=>b.rank===1 && b.x===s.undoAt[0] && b.y===s.undoAt[1]) || null;
+if (g.phase === 'battle') {
     g.queue = (Array.isArray(s.queue) ? s.queue : []).filter(k => Object.hasOwn(ENEMIES, k)).slice(0, 46);
-    g.enemies = (Array.isArray(s.enemies) ? s.enemies : []).filter(e => e && Object.hasOwn(ENEMIES, e.id) && Number.isFinite(e.hp) && e.hp > 0 && Number.isFinite(e.progress)).slice(0, 100).map(e => ({ uid: int(e.uid, 1, 99999999, 0), id: e.id, hp: Math.min(e.hp, clamp(Number(e.maxHp) || e.hp, 1, 100000)), maxHp: clamp(Number(e.maxHp) || e.hp, 1, 100000), progress: clamp(e.progress, 0, g.path.length - 1), slow: clamp(Number(e.slow) || 0, 0, 5), poison: clamp(Number(e.poison) || 0, 0, 3), stun: clamp(Number(e.stun) || 0, 0, 1), stunGuard: clamp(Number(e.stunGuard) || 0, 0, 2) }));
+    g.enemies = (Array.isArray(s.enemies) ? s.enemies : []).filter(e => e && Object.hasOwn(ENEMIES, e.id) && Number.isFinite(e.hp) && Number.isFinite(e.progress)).slice(0, 100).map(e => ({ uid: int(e.uid, 1, 99999999, 0), id: e.id, hp: Math.min(e.hp, clamp(Number(e.maxHp) || e.hp, 1, 100000)), maxHp: clamp(Number(e.maxHp) || e.hp, 1, 100000), progress: clamp(e.progress, 0, g.path.length - 1), slow: clamp(Number(e.slow) || 0, 0, 5), poison: clamp(Number(e.poison) || 0, 0, 3), stun: clamp(Number(e.stun) || 0, 0, 1), stunGuard: clamp(Number(e.stunGuard) || 0, 0, 2) }));
     const ids = new Set();
     for (const e of g.enemies) {
         if (!e.uid || ids.has(e.uid))
@@ -284,7 +302,7 @@ const timeout = (p, ms = 3500) => new Promise((resolve, reject) => { let done = 
 // Integrity checksum detects accidental corruption, not malicious tampering.
 function checksum(s) { let h = 2166136261; for (let i = 0; i < s.length; i++)
     h = Math.imul(h ^ s.charCodeAt(i), 16777619); return (h >>> 0).toString(16); }
-function valid(p) { return p && p.version === 1 && Number.isFinite(p.updated) && Number.isInteger(p.gems) && p.gems >= 0 && p.levels && typeof p.levels === 'object' && p.perks && typeof p.perks === 'object' && p.stats && typeof p.stats === 'object' && p.settings && typeof p.settings === 'object'; }
+function valid(p) { const obj = x => x && typeof x === 'object' && !Array.isArray(x); return obj(p) && p.version === 1 && Number.isSafeInteger(p.updated) && p.updated >= 0 && Number.isInteger(p.gems) && p.gems >= 0 && obj(p.levels) && obj(p.perks) && obj(p.stats) && obj(p.settings); }
 function decode(raw) { const x = typeof raw === 'string' ? JSON.parse(raw) : raw; if (x?.payload) {
     if (checksum(JSON.stringify(x.payload)) !== x.checksum)
         return null;
@@ -310,9 +328,9 @@ function saveLocal(p, storage, expectedUpdated = Infinity) { try {
         prior = decode(old);
     }
     catch { }
-    if (prior && prior.updated > Math.min(p.updated, expectedUpdated))
-        return false;
-    if (prior) {
+    let backup; try { backup = decode(storage.getItem(KEY + "-backup")); } catch {}
+    if ([prior,backup].some(x=>x && x.updated > Math.min(p.updated, expectedUpdated))) return false;
+    if (prior && (!backup || prior.updated >= backup.updated)) {
         try {
             storage.setItem(KEY + '-backup', old);
         }
@@ -325,7 +343,7 @@ catch {
     return false;
 } }
 class Platform {
-    constructor() { this.sdk = null; this.player = null; this.busy = false; this.active = false; this.readySent = false; this.lastAd = Date.now(); this.adOpened = false; this.lastSubmitted = -1; this.pending = null; this.saving = false; this.onPause = () => { }; this.onResume = () => { }; this.onSaveError = () => { }; this.cloudSeen = 0; this.conflict = false; this.retryTimer = null; this.lastCloud = 0; this.remoteConflict = null; }
+    constructor() { this.sdk = null; this.player = null; this.busy = false; this.active = false; this.readySent = false; this.lastAd = Date.now(); this.adOpened = false; this.lastSubmitted = -1; this.scoreQueue = Promise.resolve(); this.pending = null; this.saving = false; this.onPause = () => { }; this.onResume = () => { }; this.onSaveError = () => { }; this.cloudSeen = 0; this.conflict = false; this.retryTimer = null; this.lastCloud = 0; this.remoteConflict = null; }
     async init() { try {
         if (!globalThis.YaGames)
             return;
@@ -372,8 +390,7 @@ class Platform {
         }
         catch { } return p; }
     cloud(p) { if (!this.player)
-        return; const serialized = JSON.stringify(p); if (new TextEncoder().encode(JSON.stringify({ dungeonLord: p })).length > 190000)
-        return false; this.pending = JSON.parse(serialized); if (!this.saving && !this.retryTimer && !this.conflict) {
+        return; const serialized = JSON.stringify(p); if (new TextEncoder().encode(JSON.stringify({ dungeonLord: p })).length > 190000) { this.onSaveError("size"); return false; } this.pending = JSON.parse(serialized); if (!this.saving && !this.retryTimer && !this.conflict) {
         const delay = Math.max(0, 3200 - (Date.now() - this.lastCloud));
         if (delay) {
             this.retryTimer = setTimeout(() => { this.retryTimer = null; this.flush(); }, delay);
@@ -473,18 +490,17 @@ class Platform {
         this.busy = false;
         this.lastAd = Date.now();
     } }
-    async submit(score) { if (score <= this.lastSubmitted)
+    submit(score) { this.scoreQueue = this.scoreQueue.then(()=>this.submitOne(score)); return this.scoreQueue; }
+    async submitOne(score) { if (!Number.isSafeInteger(score) || score <= this.lastSubmitted)
         return; try {
         if (!this.sdk?.leaderboards || this.player?.isAuthorized?.() === false)
             return;
         if (this.sdk.isAvailableMethod && !(await this.sdk.isAvailableMethod('leaderboards.setScore')))
             return;
-        this.lastSubmitted = score;
-        await timeout(this.sdk.leaderboards.setScore('dungeon_trial_v103', score));
+        await this.sdk.leaderboards.setScore('dungeon_trial_v103', score);
+        this.lastSubmitted = Math.max(this.lastSubmitted, score);
     }
-    catch {
-        this.lastSubmitted = -1;
-    } }
+    catch { /* Retry on the next completed trial. Keep last confirmed score. */ } }
     async leaders() { try {
         if (this.sdk?.isAvailableMethod && !(await this.sdk.isAvailableMethod('leaderboards.getEntries')))
             return [];
@@ -515,11 +531,11 @@ class AudioEngine {
     tone(f, d = .12, vol = .035, type = 'sine') { if (!this.ctx || this.ctx.state !== 'running' || this.muted)
         return; const t = this.ctx.currentTime, o = this.ctx.createOscillator(), g = this.ctx.createGain(); o.type = type; o.frequency.value = f; g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(vol, t + .015); g.gain.exponentialRampToValueAtTime(.0001, t + d); o.connect(g); g.connect(this.master || this.ctx.destination); o.start(t); o.stop(t + d + .02); }
     fx(name) { if (!this.sound)
-        return; const tones = { build: [330, 495], start: [220, 330], win: [392, 523, 659], lost: [196, 130], spell: [440, 660], hit: [140], click: [330] }; (tones[name] || tones.click).forEach((f, i) => { if (!i)
-        this.tone(f, .15);
+        return; const tones = { build: [330, 495], start: [220, 330], win: [392, 523, 659], lost: [196, 130], spell: [440, 660], meteor:[130,82,55], freeze:[660,880,1174], heal:[330,415,523], breach:[110,73], hit:[140], click: [330] }; (tones[name] || tones.click).forEach((f, i) => { if (!i)
+        this.tone(f, name==='meteor'?.22:.15, name==='meteor'?.045:.035, ['meteor','breach'].includes(name)?'triangle':'sine');
     else
         setTimeout(() => { if (this.sound)
-            this.tone(f, .16); }, i * 85); }); }
+            this.tone(f, .16, .025, name==='meteor'?'triangle':'sine'); }, i * 85); }); }
     update() { if (!this.music || !this.ctx || this.muted)
         return; const now = this.ctx.currentTime; if (now < this.next)
         return; this.next = now + .65; this.tone([110, 165, 146.83, 130.81, 110, 164.81, 196, 146.83][this.index++ % 8], .6, .017, 'triangle'); }
@@ -549,6 +565,7 @@ function halo(c, x, y, r, color) { let g = c.createRadialGradient(x, y, 0, x, y,
 function ellipse(c, x, y, rx, ry, col) { c.beginPath(); c.ellipse(x, y, rx, ry, 0, 0, Math.PI * 2); c.fillStyle = col; c.fill(); }
 function crystal(c, x, y, s, col) { c.save(); c.translate(x, y); c.scale(s, s); poly(c, [[0, -20], [14, -3], [8, 14], [0, 20], [-8, 14], [-14, -3]], grad(c, -10, -20, 22, 40, '#f2dcff', col), '#d9b8ff'); poly(c, [[0, -20], [4, -3], [0, 20], [-5, -3]], '#f7e6ff'); poly(c, [[4, -3], [14, -3], [8, 14], [0, 20]], '#533e89'); c.restore(); }
 function eyes(c, light = '#f9e6aa') { circle(c, -5, -9, 2, light); circle(c, 5, -9, 2, light); }
+function ring(c,x,y,r,color,width=2) { c.beginPath(); c.arc(x,y,Math.max(0,r),0,Math.PI*2); c.lineWidth=width; c.strokeStyle=color; c.stroke(); }
 function glyph(c, id, x, y, size, color, enemy = false) {
     c.save();
     c.translate(x, y);
@@ -570,7 +587,21 @@ function glyph(c, id, x, y, size, color, enemy = false) {
             poly(c, [[-11, -9], [0, -14], [11, -9], [9, -4], [-9, -4]], '#283043', edge);
             line(c, [-8, -7], [8, -7], '#9bb2c9', 1);
         }
+        // Original armor details, silhouette cues and material highlights.
+        if (heavy) {
+            poly(c,[[-14,-3],[-7,-1],[-5,5],[-10,9],[-17,6]],grad(c,-16,-4,12,14,'#e1e9ee','#455872'),edge);
+            poly(c,[[14,-3],[7,-1],[5,5],[10,9],[17,6]],grad(c,6,-4,12,14,'#c7d7e3','#39465e'),edge);
+            line(c,[-6,5],[6,5],'#e8d6a5',1.3); line(c,[0,5],[0,13],'#a0b0c1',1.1);
+        } else if (rogue) {
+            poly(c,[[-8,2],[-16,18],[-4,13],[4,18],[8,2]],'#462d51',edge);
+            line(c,[-12,12],[-20,0],'#ecb3da',3);
+        } else if (id==='scout') {
+            poly(c,[[-11,-13],[0,-19],[11,-13],[9,-7],[-9,-7]],'#a88659',edge);
+            line(c,[-9,7],[8,13],'#d2ad78',2.4);
+        }
         if (mage) {
+            poly(c,[[-8,1],[-13,14],[-3,12],[0,17],[3,12],[13,14],[8,1]],'#5b3e90',edge);
+            line(c,[-7,6],[0,10],'#d4b8ff',1.1);line(c,[7,6],[0,10],'#d4b8ff',1.1);
             line(c, [14, 15], [17, -17], '#9c7dbe', 3);
             halo(c, 17, -18, 10, '#c7a2ef99');
             crystal(c, 17, -18, .32, '#a780e5');
@@ -594,6 +625,11 @@ function glyph(c, id, x, y, size, color, enemy = false) {
             poly(c, [[14, 7], [24, -17], [26, -4], [17, 12]], '#e8c1ab', '#ffd9ab');
             poly(c, [[-11, -15], [-15, -24], [-6, -19], [0, -26], [6, -19], [15, -24], [11, -15]], '#f4bb66', '#fff0ad');
         }
+        if (id==='boss') { // recognizable champion: crimson mantle and crown glow
+            halo(c,0,-18,18,'#ffb25d35');
+            poly(c,[[-13,7],[-19,21],[-7,18],[0,22],[7,18],[17,21],[12,7]],grad(c,-15,6,26,18,'#b44b58','#431d37'),edge);
+            line(c,[-7,9],[0,15],'#f4bd78',1.7); line(c,[0,15],[7,9],'#f4bd78',1.7);
+        }
         c.restore();
         return;
     }
@@ -606,6 +642,9 @@ function glyph(c, id, x, y, size, color, enemy = false) {
             rect(c, -11, -10, 3, 20, '#efc477');
             rect(c, 8, -10, 3, 20, '#efc477');
             round(c, -3, -5, 6, 9, 1, '#ffde85', edge);
+            for(const z of [-11,9])for(const yy of [-10,7])circle(c,z+1,yy,1.3,'#fff0ac');
+            line(c,[-13,-3],[13,-3],'#4b3225',1.7);line(c,[-12,-11],[12,-11],'#ffe5ab',1.4);
+            ellipse(c,-9,12,4,2,'#d7aa56');ellipse(c,-7,11,4,2,'#ffe19b');
             circle(c, 11, 13, 3, '#ffd680');
         }
         else if (id === 'altar') {
@@ -616,17 +655,22 @@ function glyph(c, id, x, y, size, color, enemy = false) {
             circle(c, 0, -8, 6, '#d7caff');
             line(c, [-13, -1], [-13, 8], '#b4a1ea', 2);
             line(c, [13, -1], [13, 8], '#b4a1ea', 2);
+            for(const z of [-11,11]){poly(c,[[z-4,9],[z-3,-6],[z,-11],[z+3,-6],[z+4,9]],grad(c,z-4,-11,8,20,'#a69ac9','#403a62'),edge);circle(c,z,-7,1.7,'#e1caff');}
+            ring(c,0,-8,9,'#dcc6ff88',1);
         }
         else {
             poly(c, [[-16, -5], [16, -5], [8, 3], [6, 9], [13, 13], [-13, 13], [-6, 9], [-8, 3]], grad(c, -15, -5, 30, 18, '#bac5d4', '#354457'), edge);
             halo(c, 0, -10, 12, '#ff6c3970');
             poly(c, [[-7, -5], [-8, -12], [-2, -20], [1, -10], [7, -16], [8, -5]], '#ff9762');
             poly(c, [[-3, -5], [0, -13], [4, -5]], '#ffe0a0');
+            line(c,[-13,-4],[12,-4],'#d6e0e5',1.6);line(c,[-9,12],[9,12],'#91a7bb',1.3);
+            line(c,[7,15],[16,-6],'#ac784d',3);round(c,10,-10,11,6,1,'#c7c9c4',edge);
         }
     }
     else if (['spikes', 'frost', 'fire', 'venom'].includes(id)) {
         poly(c, [[0, -20], [19, -8], [19, 10], [0, 20], [-19, 10], [-19, -8]], grad(c, -20, -20, 40, 40, '#3b4960', '#171f2d'), '#6a768e');
         if (id === 'spikes') {
+            for(const z of [-13,13])for(const yy of [-7,8])circle(c,z,yy,1.5,'#c6af8a');
             for (const z of [-11, 0, 11]) {
                 poly(c, [[z - 4, 9], [z, -13], [z + 4, 9]], grad(c, z - 4, -13, 8, 22, '#fff1c6', '#96714b'), edge);
                 line(c, [z, -11], [z, 7], '#f5e7be', 1);
@@ -640,7 +684,8 @@ function glyph(c, id, x, y, size, color, enemy = false) {
                 circle(c, Math.cos(a) * 16, Math.sin(a) * 11, 2.4, '#74846c');
             }
             ellipse(c, 0, 1, 14, 12, '#243b2b');
-            ellipse(c, 0, 0, 11, 9, '#77c653');
+            ellipse(c, 0, 0, 11, 9, grad(c,-10,-9,20,18,'#b7ed85','#387b49'));
+            line(c,[-8,4],[-3,7],'#d7f0a8',1.1);
             for (const z of [-6, 6]) {
                 circle(c, z, -4, 4, '#d9f6a0');
                 circle(c, z - 1, -5, 1, '#fff8c6');
@@ -653,6 +698,7 @@ function glyph(c, id, x, y, size, color, enemy = false) {
             c.beginPath();
             c.arc(0, 0, 12, 0, Math.PI * 2);
             c.stroke();
+            for(let k=0;k<6;k++){const a=k*Math.PI/3;const x=Math.cos(a)*16,y=Math.sin(a)*16;poly(c,[[x,y-2],[x+2,y],[x,y+2],[x-2,y]],color);}
             if (id === 'frost') {
                 for (let a = 0; a < 6; a++) {
                     c.save();
@@ -670,6 +716,9 @@ function glyph(c, id, x, y, size, color, enemy = false) {
         }
     }
     else if (id === 'dragon') {
+        // Bat-like articulated wing silhouettes, layered scales, golden horn tips.
+        poly(c,[[-5,1],[-13,-12],[-25,-22],[-22,-5],[-26,4],[-15,0],[-13,11]],grad(c,-25,-22,24,32,'#d07261','#57213b'),edge);
+        poly(c,[[5,1],[13,-12],[25,-22],[22,-5],[26,4],[15,0],[13,11]],grad(c,5,-22,24,32,'#d07261','#57213b'),edge);
         poly(c, [[-4, 1], [-22, -16], [-20, 2], [-15, 13], [-5, 8]], '#ae514f', '#f3ab7c');
         poly(c, [[4, 1], [22, -16], [20, 2], [15, 13], [5, 8]], '#ae514f', '#f3ab7c');
         line(c, [-18, -8], [-8, 6], '#74354a');
@@ -681,6 +730,9 @@ function glyph(c, id, x, y, size, color, enemy = false) {
         poly(c, [[-11, -8], [-14, -20], [-4, -15], [4, -15], [14, -20], [11, -8], [9, 1], [0, 6], [-9, 1]], armor, edge);
         eyes(c, '#ffe892');
         round(c, -6, -2, 12, 5, 2, '#914845');
+        for (let j=0;j<3;j++) {const y=7+j*3;line(c,[-5,y],[5,y],'#ffd29a',1.2);}
+        poly(c,[[-14,-20],[-11,-13],[-8,-15]],'#fbe5bb');poly(c,[[14,-20],[11,-13],[8,-15]],'#fbe5bb');
+        line(c,[-8,-1],[-3,2],'#ffb88c',1);line(c,[8,-1],[3,2],'#ffb88c',1);
     }
     else if (id === 'skeleton') {
         poly(c, [[-11, 1], [0, -1], [11, 1], [8, 15], [-8, 15]], '#4e5e70', edge);
@@ -691,6 +743,9 @@ function glyph(c, id, x, y, size, color, enemy = false) {
         round(c, 2, -12, 6, 6, 2, '#283043');
         poly(c, [[-2, -5], [2, -5], [0, -8]], edge);
         line(c, [-5, -1], [5, -1], edge, 1);
+        for (const z of [-3,0,3])line(c,[z,-3],[z,0],edge,.7);
+        line(c,[-6,13],[-9,18],'#e7d7b6',2.4);line(c,[6,13],[9,18],'#e7d7b6',2.4);
+        poly(c,[[-10,1],[-14,0],[-13,11],[-8,6]],'#75869b',edge);
         c.beginPath();
         c.arc(12, 2, 9, -Math.PI / 2, Math.PI / 2);
         c.strokeStyle = '#cfa571';
@@ -708,6 +763,9 @@ function glyph(c, id, x, y, size, color, enemy = false) {
         line(c, [16, 14], [16, -16], '#a98ac6', 2);
         halo(c, 16, -16, 9, '#c49aff99');
         circle(c, 16, -16, 3, '#f5d6ff');
+        line(c,[-7,2],[-10,12],'#d1a6e2',1.4);line(c,[7,2],[10,12],'#d1a6e2',1.4);
+        poly(c,[[-10,-10],[0,-8],[10,-10],[5,-7],[-5,-7]],'#d5ac71');circle(c,0,-9,1.8,'#edc9ff');
+        ring(c,16,-16,5,'#d4b8ff88',1);
     }
     else if (id === 'golem') {
         poly(c, [[-15, -2], [-20, 5], [-16, 16], [-7, 12], [-5, 17], [5, 17], [7, 12], [16, 16], [20, 5], [15, -2]], armor, edge);
@@ -715,6 +773,8 @@ function glyph(c, id, x, y, size, color, enemy = false) {
         line(c, [-11, -13], [-1, -6], '#dcf7ff', 1);
         eyes(c, '#bdf5ff');
         crystal(c, 0, 8, .28, '#86cff5');
+        for(const z of [-1,1]){poly(c,[[z*13,-2],[z*22,2],[z*20,13],[z*13,15],[z*9,8]],grad(c,z*11,-2,z*10,17,'#90b8d0','#395065'),edge);line(c,[z*18,2],[z*15,6],'#b3edff',1.4);}
+        line(c,[-10,-10],[-5,-4],'#8fe6fb',1);line(c,[8,-12],[4,-7],'#8fe6fb',1);
     }
     else {
         const orc = id === 'orc';
@@ -736,16 +796,29 @@ function glyph(c, id, x, y, size, color, enemy = false) {
             poly(c, [[8, 4], [9, -4], [4, 3]], '#f4e3c1');
             round(c, -17, 3, 7, 11, 2, '#6c8291', edge);
             round(c, 10, 3, 7, 11, 2, '#6c8291', edge);
+            // Broad axe; goblin remains a light dagger unit.
+            line(c,[13,15],[22,-15],'#a67854',3.3);
+            poly(c,[[17,-17],[25,-21],[27,-10],[21,-5],[17,-10]],grad(c,16,-20,12,15,'#e8e8d8','#647c85'),edge);
+            line(c,[24,-19],[26,-11],'#fff4d6',1.2);
         }
         else {
             line(c, [13, 12], [18, -6], '#e2cb87', 3);
+            poly(c,[[15,3],[21,-12],[22,-4],[18,4]],'#bfe3d2',edge);
+            poly(c,[[-9,3],[-4,6],[-4,13],[-10,16],[-16,12],[-15,6]],'#5a6740','#c3be7d');
+            circle(c,-10,9,2,'#d7c797');
         }
     }
     c.restore();
 }
 // @renderer-start
+function flashText(c,x,y,n,color,alpha) { if(!n)return; c.save(); c.globalAlpha=Math.max(0,Math.min(1,alpha)); c.font='700 14px system-ui, sans-serif'; c.textAlign='center'; c.lineWidth=3; c.strokeStyle='#101321'; c.strokeText(String(n),x,y); c.fillStyle=color; c.fillText(String(n),x,y); c.restore(); }
 class Renderer {
     constructor(canvas) { this.canvas = canvas; this.c = canvas.getContext('2d'); this.dpr = Math.max(1, Math.min(3, globalThis.devicePixelRatio || 1)); this.reduced = !!globalThis.matchMedia?.("(prefers-reduced-motion: reduce)").matches; this.effectLimit = this.reduced ? 48 : (globalThis.navigator?.hardwareConcurrency || 4) <= 4 ? 80 : 160; canvas.width = Math.round(W * T * this.dpr); canvas.height = Math.round(H * T * this.dpr); this.background = document.createElement('canvas'); this.background.width = canvas.width; this.background.height = canvas.height; this.cache = ''; this.sprites = new Map(); }
+    quality(value='auto') {
+        const reduced=!!globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+        this.reduced=reduced || value==='low';
+        this.effectLimit=this.reduced?24:value==='full'?160:(globalThis.navigator?.hardwareConcurrency||4)<=4?64:112;
+    }
     sprite(c, id, x, y, size, color, enemy = false) { const key = id + ':' + enemy; let img = this.sprites.get(key); if (!img) {
         img = document.createElement('canvas');
         img.width = img.height = Math.ceil(128 * this.dpr);
@@ -826,6 +899,16 @@ class Renderer {
                     circle(c, X, Y, 2, '#e1baff');
                 }
             }
+        // Carved rune/corner fixtures and light pools create distinct environments without altering walkability.
+        for(let y=0;y<H;y++) for(let x=0;x<W;x++){
+            if(g.pathSet.has(`${x},${y}`)||rnd(x,y,29)<.80)continue;
+            const X=x*T+32,Y=y*T+32, col=b[5];
+            halo(c,X,Y,25,col+'27');
+            if(theme===0){round(c,X-11,Y-13,22,22,3,'#283646','#8290a0');line(c,[X-8,Y-9],[X+8,Y-9],'#c1c6b5',1);halo(c,X,Y-9,13,'#ffb55855');circle(c,X,Y-9,3,'#ffd895');}
+            if(theme===1){for(let j=0;j<3;j++){const dx=(j-1)*7,dy=j%2*5;line(c,[X+dx,Y+7],[X+dx,Y-4+dy],'#96c09a',2);ellipse(c,X+dx,Y-5+dy,5,3,'#a5e8b3');}}
+            if(theme===2){for(let j=0;j<3;j++){const dy=j*5-6;line(c,[X-14,Y+dy],[X-5,Y+dy+4],'#fb8b4e',1.4);line(c,[X-5,Y+dy+4],[X+7,Y+dy-2],'#ffc08b',1.3);}}
+            if(theme===3){ring(c,X,Y,12,'#b89ce188',1);poly(c,[[X,Y-10],[X+8,Y],[X,Y+10],[X-8,Y]],'#ad83e329','#c5a1ff');}
+        }
         // Outline only corridor edges, leaving all connected cells visually continuous.
         for (const [x, y] of g.path) {
             const X = x * T, Y = y * T;
@@ -879,6 +962,11 @@ class Renderer {
         const c = this.c;
         c.setTransform(this.dpr, 0, 0, this.dpr, 0, 0);
         c.drawImage(this.background, 0, 0, W * T, H * T);
+        if(!this.reduced && g.phase==='battle') {
+            const theme=Math.floor((g.level-1)/6), col=biomes[theme][5];
+            // A small fixed set of floating motes; deterministic and paused with simulation.
+            for(let k=0;k<14;k++){const x=(rnd(k,theme,10)*W*T+time*(4+k%3))%(W*T),y=(rnd(k,theme,11)*H*T+Math.sin(time*.6+k)*12+H*T)%(H*T);circle(c,x,y,1+rnd(k,theme,12),col+'65');}
+        }
         if (hover && g.phase === 'prep') {
             const [x, y] = hover, ok = g.canBuild(selected, x, y);
             round(c, x * T + 2, y * T + 2, T - 4, T - 4, 5, ok ? '#69e7bb25' : '#ff777725', ok ? '#7ce4bc' : '#ff8798');
@@ -903,8 +991,10 @@ class Renderer {
             if (boosted)
                 halo(c, x, y, 34, '#ffb45155'); if(a.damage&&chosen?.id==='forge'&&Math.hypot(chosen.x-b.x,chosen.y-b.y)<=2.6){round(c,x-27,y-27,54,54,5,'#ffbf4522','#ffd47b');}
             const attacking = g.effects.some(e => e.kind === 'shot' && e.x === b.x && e.y === b.y);
-            const bob = a.kind === 'monster' ? Math.sin(time * 3 + b.x + b.y) * 1.5 : 0;
-            this.sprite(c, b.id, x, y + bob, attacking ? 47 : 43, a.color);
+            const bob = !this.reduced && a.kind === 'monster' ? Math.sin(time * 3 + b.x + b.y) * 1.5 : 0;
+            this.sprite(c, b.id, x, y + bob, attacking && !this.reduced ? 47 : 43, a.color);
+            if (!this.reduced && a.kind==='monster' && attacking) ring(c,x,y+12,21+3*Math.sin(time*16),a.color+'99',1.4);
+            if (b.id==='altar' && !this.reduced) ring(c,x,y,18+3*Math.sin(time*2+b.x),'#c4a0fa88',1);
             if (attacking && b.id === 'spikes')
                 for (let k = -1; k <= 1; k++)
                     poly(c, [[x + k * 10 - 3, y + 3], [x + k * 10, y - 21], [x + k * 10 + 3, y + 3]], '#fff0d0');
@@ -931,7 +1021,7 @@ class Renderer {
             }
         }
         for (const e of g.enemies) {
-            const [x, y] = g.pos(e), X = x * T + 32, Y = y * T + 32 + Math.sin(time * 8 + e.uid) * 2;
+            const [x, y] = g.pos(e), X = x * T + 32, Y = y * T + 32 + (!this.reduced && !e.stun ? Math.sin(time * 8 + e.uid) * 2 : 0);
             if (e.slow > 0) {
                 halo(c, X, Y, 23, '#91e0ff77');
                 for (let k = 0; k < 3; k++)
@@ -947,51 +1037,70 @@ class Renderer {
             }
             if (e.hp < e.maxHp * .25)
                 halo(c, X, Y, 24, '#ff4c5566');
-            this.sprite(c, e.id, X, Y, e.id === 'boss' ? 48 : 33, ENEMIES[e.id].color, true); if(g.effects.some(f=>f.kind==='shot'&&f.uid===e.uid&&f.ttl>.12))halo(c,X,Y,20,'#fff3cb88');
+            if(e.id==='boss') {ring(c,X,Y+13,24,'#f3a268a0',2);if(e.hp<e.maxHp*.3) halo(c,X,Y,32,'#ff805644');}
+            this.sprite(c, e.id, X, Y, e.id === 'boss' ? 48 : 33, ENEMIES[e.id].color, true); if(g.effects.some(f=>f.kind==='shot'&&f.uid===e.uid&&f.ttl>.25))halo(c,X,Y,20,'#fff3cb66');
             round(c, X - 17, Y - 26, 34, 5, 2, '#080d17', '#43516a');
             const hp = Math.max(0, e.hp / e.maxHp);
             if (hp > 0)
                 round(c, X - 16, Y - 25, 32 * hp, 3, 1, e.slow > 0 ? '#84ddff' : '#ff987e');
         }
         const [hx, hy] = g.path.at(-1);
-        halo(c, hx * T + 32, hy * T + 27, 35 + 5 * Math.sin(time * 3), '#d28aff44');
+        halo(c, hx * T + 32, hy * T + 27, 35 + (this.reduced?0:5 * Math.sin(time * 3)), '#d28aff44');
+        if(!this.reduced){const X=hx*T+32,Y=hy*T+32;ring(c,X,Y,26+3*Math.sin(time*2),'#c994f180',1.4);for(let i=0;i<5;i++){const a=time*.8+i*Math.PI*2/5;circle(c,X+Math.cos(a)*25,Y+Math.sin(a)*19,2,'#e7c2ff');}}
         if (g.hp < g.maxHp * .25)
             halo(c, hx * T + 32, hy * T + 32, 34, '#ff495777');
+        // A bounded visual budget, separate from combat rules. Reduced motion keeps only local feedback.
         for (const e of g.effects.slice(-this.effectLimit)) {
-            if (e.kind === 'death') {
-                for (let k = 0; k < 6; k++) {
-                    const a = k * Math.PI / 3, dist = 8 + (.32 - e.ttl) * 60;
-                    circle(c, e.x * T + 32 + Math.cos(a) * dist, e.y * T + 32 + Math.sin(a) * dist, Math.max(1, e.ttl * 10), e.color);
+            const x=e.x*T+32,y=e.y*T+32;
+            if(e.kind==='death') {
+                const f=1-Math.max(0,e.ttl)/.48;
+                if(!this.reduced){ ring(c,x,y,8+32*f,e.color+'99',1.4); for(let k=0;k<8;k++){const a=k*Math.PI/4+(e.uid||0)*.17,dist=6+35*f; c.save();c.globalAlpha=1-f;poly(c,[[x+Math.cos(a)*dist,y+Math.sin(a)*dist-3],[x+Math.cos(a)*dist+3,y+Math.sin(a)*dist],[x+Math.cos(a)*dist,y+Math.sin(a)*dist+3]],e.color);c.restore();}}
+                else ring(c,x,y,16,e.color+'77',1);
+            } else if(e.kind==='upgrade') {
+                const f=1-e.ttl/.5;halo(c,x,y,34,'#ffe4a855');ring(c,x,y,15+24*f,'#ffe0a6',2);
+            } else if(e.kind==='meteor-hit') {
+                const f=1-e.ttl/.65;
+                halo(c,x,y,30+20*f,'#ff784655');
+                if(!this.reduced){const start=[x-36*(1-f),y-90*(1-f)];line(c,start,[x,y],'#ff743e77',11);line(c,start,[x,y],'#ffdb98',3);ring(c,x,y,10+32*f,'#ffb45fa0',2.4);for(let k=0;k<5;k++){const a=k*1.256+f;circle(c,x+Math.cos(a)*f*35,y+Math.sin(a)*f*35,2,'#ffe0a1');}flashText(c,x,y-18-f*20,e.damage,'#ffdfaa',1-f);}
+                else ring(c,x,y,18,'#ffbf8499',2);
+            } else if(e.kind==='freeze-hit') {
+                const f=1-e.ttl/.55;ring(c,x,y,this.reduced?19:12+25*f,'#a1eaffaa',2);if(!this.reduced)for(let k=0;k<4;k++){const a=k*Math.PI/2+f;const dx=x+Math.cos(a)*(14+13*f),dy=y+Math.sin(a)*(14+13*f);poly(c,[[dx,dy-5],[dx+3,dy],[dx,dy+5],[dx-3,dy]],'#b9efff');}
+            } else if(e.kind==='heart-hit') {
+                const f=1-e.ttl/.55;halo(c,x,y,32,'#fa5d6e66');ring(c,x,y,15+20*f,'#ff9b9baa',2);flashText(c,x,y-16-f*15,'−'+e.damage,'#ffb0ac',1-f);
+            } else if(e.kind==='shot') {
+                const a=[x,y], b=[e.tx*T+32,e.ty*T+32], f=Math.max(0,Math.min(1,1-e.ttl/.32)), travel=Math.min(1,f*2.2), px=x+(b[0]-x)*travel,py=y+(b[1]-y)*travel;
+                if(this.reduced){ring(c,b[0],b[1],9,e.color+'99',1);continue;}
+                if(e.id==='dragon'){
+                    const dx=b[0]-x,dy=b[1]-y,len=Math.hypot(dx,dy)||1,nx=-dy/len,ny=dx/len;
+                    poly(c,[[x,y],[b[0]+nx*14,b[1]+ny*14],[b[0]-nx*14,b[1]-ny*14]],'#ff6c393a');
+                    for(let k=0;k<5;k++){const q=(travel+k*.12)%1;halo(c,x+dx*q+nx*Math.sin(k+f*8)*5,y+dy*q+ny*Math.sin(k+f*8)*5,6+q*8,'#ff8b5066');}
+                    line(c,a,b,'#ffd192aa',3);
+                }else if(e.id==='skeleton'){
+                    line(c,[px-(b[0]-x)*.15,py-(b[1]-y)*.15],[px,py],'#ffe6b4',2.2);
+                    halo(c,px,py,7,'#ffd59d55');
+                }else if(['goblin','orc','golem','spikes'].includes(e.id)){
+                    const angle=Math.atan2(b[1]-y,b[0]-x);c.beginPath();c.arc(b[0],b[1],10+12*f,angle-1.1,angle+1.1);c.lineWidth=e.id==='golem'?5:3;c.strokeStyle=e.color;c.stroke();
+                    if(e.id==='golem'||e.id==='orc')ring(c,b[0],b[1],9+17*f,e.color+'77',2);
+                }else {
+                    line(c,a,[px,py],e.color+'44',4);halo(c,px,py,11,e.color+'88');circle(c,px,py,3,'#f6e8ff');
+                    if(['fire','frost','venom'].includes(e.id))ring(c,x,y,12+19*f,e.color+'88',1.5);
                 }
-                continue;
-            }
-            if (e.kind === 'upgrade') {
-                halo(c, e.x * T + 32, e.y * T + 32, 30, '#ffe4a899');
-                continue;
-            }
-            if (e.kind === 'shot') {
-                const a = [e.x * T + 32, e.y * T + 32], b = [e.tx * T + 32, e.ty * T + 32];
-                const f = Math.max(0, Math.min(1, 1 - e.ttl / .18)), px = a[0] + (b[0] - a[0]) * f, py = a[1] + (b[1] - a[1]) * f;
-                if (e.id === 'dragon') {
-                    line(c, a, b, '#ff8b5655', 12);
-                    line(c, a, b, '#ffdc8c', 4);
-                }
-                else if (e.id === 'skeleton') {
-                    line(c, [px - (b[0] - a[0]) * .13, py - (b[1] - a[1]) * .13], [px, py], '#ffe5b6', 2);
-                }
-                else {
-                    line(c, a, b, e.color + '44', 5);
-                    circle(c, px, py, 4, e.color);
-                }
-                halo(c, b[0], b[1], 13, e.color + 'aa');
-                circle(c, b[0], b[1], 3, '#fff4d8');
-            }
-            else {
-                rect(c, 0, 0, W * T, H * T, e.kind === 'meteor' ? '#ff8b5425' : e.kind === 'freeze' ? '#8fdbff25' : '#92e2b52b');
+                if(f>.35){halo(c,b[0],b[1],14,e.color+'66');if(this.effectLimit>=64)flashText(c,b[0],b[1]-22-f*9,e.damage,'#ffedcd',1-f);}
+            } else if(e.kind==='heal') {
+                const X=hx*T+32,Y=hy*T+32,f=1-e.ttl/.8;ring(c,X,Y,14+28*f,'#8ff5bfaa',2);halo(c,X,Y,35,'#84efac55');
             }
         }
     }
 }
+
+// Generated from root legal documents by tools/legal.mjs.
+const LEGAL = {
+  "license": "ПРОПРИЕТАРНАЯ ЛИЦЕНЗИЯ / PROPRIETARY LICENSE\n«Оплот Бездны» / Abyss Bastion, версия 1.0.4\n\nCopyright © 2026 [ФИО или официальное наименование правообладателя].\nAll rights reserved / Все права защищены.\nКонтакт правообладателя: [адрес электронной почты].\n\n1. Объект лицензии. Условия распространяются на исходный и исполняемый код игры, созданные для неё графику, звуки, тексты, карты, дизайн, документацию и промоматериалы, в той мере, в которой правообладателю принадлежат права на эти материалы. Сторонние компоненты регулируются их собственными условиями (см. THIRD_PARTY_NOTICES.md).\n2. Сохранение прав. Предоставление экземпляра игры или исходного кода, включая доступ через репозиторий, не является отчуждением исключительных прав и не означает предоставления открытой лицензии. Все права, прямо не предоставленные настоящим документом, сохраняются за правообладателем в пределах применимого законодательства.\n3. Разрешённое использование. Пользователю разрешается пользоваться официально предоставленной копией игры в личных некоммерческих целях на условиях EULA.txt и применимых условий площадки. Дополнительные права на разработку, распространение, публикацию или коммерческое использование предоставляются только отдельным письменным соглашением с правообладателем.\n4. Ограничения. Без соответствующего разрешения запрещено воспроизводить и распространять игру или её существенные части за пределами разрешённого использования, публиковать неофициальные сборки, продавать или сублицензировать код и материалы, создавать и распространять производные продукты на их основе, удалять уведомления об авторских правах. Эти ограничения не затрагивают действия, разрешённые императивными нормами закона, а также права на сторонние компоненты по их собственным лицензиям.\n5. Площадки. Отдельные договоры с уполномоченными площадками могут предоставлять им и их пользователям права в объёме таких договоров. Настоящее уведомление их не отменяет и не ограничивает.\n6. Ответственность. Игра предоставляется в доступном состоянии. В пределах, допускаемых законом, правообладатель не обещает бесперебойную работу, отсутствие ошибок или сохранность прогресса. Настоящее положение не исключает обязательные гарантии, права потребителей или ответственность, которую нельзя ограничить по закону.\n7. Запросы разрешений: по указанному выше контакту.\n\nENGLISH VERSION\n1. This license covers the game's source and executable code, artwork, audio, text, levels, design, documentation and promotional materials only to the extent that the rights holder owns the relevant rights. Third-party components remain subject to their own terms (see THIRD_PARTY_NOTICES.md).\n2. Providing a copy of the game or access to its repository does not transfer ownership or grant an open-source license. All rights not expressly granted are reserved to the extent permitted by law.\n3. Users may play an authorized copy for personal, non-commercial purposes under EULA.txt and applicable platform terms. Additional development, publication, distribution or commercial use requires separate written permission.\n4. Unauthorized reproduction, distribution, reuploading, sale, sublicensing, removal of copyright notices, or creation and distribution of derivative products is prohibited, except where mandatory law or applicable third-party licenses permit such activities.\n5. Separate agreements with authorized platforms may grant additional rights to those platforms and their users. This notice does not override them.\n6. The game is provided as available. To the extent allowed by law, uninterrupted operation, absence of errors and preservation of progress are not guaranteed. Mandatory consumer rights and non-excludable liability remain unaffected.\n7. Permission requests: contact the rights holder above.\n",
+  "eula": "ПОЛЬЗОВАТЕЛЬСКОЕ ЛИЦЕНЗИОННОЕ СОГЛАШЕНИЕ / EULA\n«Оплот Бездны» / Abyss Bastion, версия 1.0.4\nРедакция: 2026-12-12\nПравообладатель: [ФИО или официальное наименование правообладателя].\nКонтакт: [адрес электронной почты].\n\n1. Право пользования. При предоставлении игры правообладателем или уполномоченной площадкой пользователь получает безвозмездное неисключительное право запускать и использовать игру в личных некоммерческих целях во всех странах, где такое предоставление законно, в течение срока законной охраны соответствующих прав. При доступе через площадку действуют также условия предоставления доступа и сублицензии этой площадки. Право пользоваться игрой не гарантирует бессрочную доступность серверов, рекламы или иных сетевых функций.\n2. Разрешено запускать игру в браузере и осуществлять необходимое для этого техническое копирование. Разрешено делать скриншоты и публиковать обычные записи игрового процесса, включая обзоры с монетизацией, если они не заменяют распространение самой игры, не вводят в заблуждение относительно связи с правообладателем и не нарушают права третьих лиц.\n3. Без отдельного разрешения запрещены перепубликация игры на других сайтах, продажа её копий, распространение извлечённых ресурсов или исходного кода, коммерческое переиспользование кода и ресурсов, выдача игры за свою, вмешательство в работу рейтингов, получение рекламных наград обманным способом. Ограничения применяются только в пределах закона; законные исключения, включая необходимые для совместимости действия, сохраняются.\n4. Игровые золото и кристаллы — условные игровые единицы, не имеющие денежной стоимости, не подлежащие обмену на деньги и не являющиеся платёжными средствами. Рекламные функции предоставляются площадкой. Награды за рекламу зависят от успешного завершения предусмотренного механикой просмотра.\n5. Прогресс может храниться на устройстве и синхронизироваться с сервисами площадки. Удаление данных браузера, ошибки сети и прекращение работы сервисов могут повлиять на сохранность прогресса. Информация об обработке данных должна предоставляться отдельно в актуальной политике конфиденциальности. Условия площадки и её политика применяются к её собственным сервисам.\n6. Игра может обновляться. Функции могут изменяться по техническим, правовым и эксплуатационным причинам при соблюдении обязательных требований законодательства. Прекращение поддержки не отменяет уже возникших обязательных прав пользователя.\n7. При существенном нарушении соглашения правообладатель может прекратить предоставленные им права в установленном законом порядке. Пользователь вправе прекратить использование игры в любое время.\n8. Игра предоставляется в доступном состоянии. В пределах, допускаемых законом, бесперебойная работа и отсутствие ошибок не гарантируются. Ничто в соглашении не ограничивает обязательные права потребителей и ответственность, которую нельзя исключить по закону.\n9. Права на сторонние компоненты регулируются отдельно. Соглашение не ограничивает права, предоставленные пользователю непосредственно уполномоченной платформой или законодательством. Споры разрешаются в соответствии с применимым правом и обязательными правилами подсудности.\n10. Вопросы и запросы разрешений направляются правообладателю по указанному контакту.\n\nENGLISH VERSION\n1. The rights holder or an authorized platform grants the user a royalty-free, non-exclusive right to play the game for personal, non-commercial purposes in territories where it may lawfully be offered, for the period of legal protection of the relevant rights. Platform access and sublicense terms also apply. This grant does not guarantee permanent availability of online services.\n2. Browser execution and necessary technical copies are permitted. Ordinary gameplay screenshots, videos and reviews, including monetized reviews, are permitted provided they do not substitute for distribution of the game, misrepresent affiliation or violate third-party rights.\n3. Unauthorized rehosting, sale of game copies, distribution of extracted assets or source code, commercial reuse of code or assets, misrepresentation of ownership, leaderboard manipulation and fraudulent ad rewards are prohibited to the extent permitted by law. Mandatory exceptions remain unaffected.\n4. In-game gold and crystals have no monetary value and cannot be redeemed for money. Advertising services are provided by the platform; ad rewards depend on successful completion of the applicable game mechanic.\n5. Progress may be stored locally and synchronized with platform services. Browser data deletion, network errors or service discontinuation may affect saves. Data processing must be described in a separate, current privacy notice. The platform's own terms and privacy policy apply to its services.\n6. The game may be updated and features may change for technical, legal or operational reasons, subject to mandatory law. Ending support does not cancel accrued statutory rights.\n7. Material breaches may result in termination of rights granted by the rights holder as permitted by law. Users may stop playing at any time.\n8. The game is provided as available. Uninterrupted operation and error-free performance are not guaranteed to the extent allowed by law. Mandatory consumer rights and non-excludable liability remain unaffected.\n9. Third-party terms apply separately. This EULA does not restrict rights granted directly by authorized platforms or mandatory law. Disputes are governed by applicable law and mandatory jurisdiction rules.\n10. Contact the rights holder above for questions and permissions.\n",
+  "privacy": "# Политика конфиденциальности / Privacy notice — Оплот Бездны / Abyss Bastion\nРедакция / Version: 2026-12-12 · 1.0.4\n\n**Черновик для заполнения до публикации.** Правообладатель и ответственное лицо: [ФИО / официальное наименование]. Контакт для обращений: [электронная почта]. Укажите применимое законодательство, основания обработки, сроки и реквизиты до размещения на выбранной площадке. Если игра размещается на собственном сайте, отдельно укажите условия хостинга и обработку серверных журналов. Этот текст описывает поставляемую версию, не заменяет политику площадки и не подтверждает юридическое соответствие.\n\n## Русский\n\n1. Игра не требует отдельной регистрации и не запрашивает у игрока имя, телефон, электронную почту, точное местоположение, файлы, микрофон или камеру. Код не содержит встроенной внешней аналитики, сторонних рекламных сетей и собственного сервера разработчика. Вне Яндекс Игр игра работает без SDK; при размещении на сайте браузер обращается к хосту за файлами игры.\n2. Локально в браузере (localStorage) сохраняются прогресс: уровень, игровые ресурсы, улучшения, статистика, настройки звука, языка и эффектов, активный бой, время последнего ежедневного бонуса, ревизия и резервные копии. Дополнительно до 300 последних технических игровых событий (например, начало уровня, победа, применение магии, рекламное вознаграждение) с отметками времени хранятся только в локальном браузере. В PWA браузер может кешировать файлы игры. Эти данные предназначены для восстановления прогресса, настроек и локальной диагностики. Они сохраняются до сброса/перезаписи или удаления данных сайта; конфликтная копия может оставаться до очистки данных сайта. Сброс прогресса внутри игры создаёт новое состояние, но не удаляет все резервные записи или кеш браузера.\n3. При запуске через Яндекс Игры встроенный SDK по правилам платформы получает данные игрока, сохраняет прогресс в облако, использует время платформы и отправляет очки испытания в лидерборд. Игра получает публичное отображаемое имя и очки участников лидерборда только для показа списка; эти имена не записываются в собственные сохранения игры. Рекламные запросы и показ рекламы выполняются SDK Яндекса. Обработка платформой идентификаторов, рекламных данных, аккаунта, сетевых и технических данных регулируется её документами: https://yandex.ru/legal/confidential/ и https://yandex.ru/legal/games_termsofuse/ . Игра не определяет сроки хранения данных на стороне платформы. Для запросов относительно аккаунта и платформенных данных используйте средства управления аккаунтом и поддержки Яндекса. Не заявляется, что платформа не обрабатывает персональные данные.\n4. Цель обработки игровых данных — предоставить игру, сохранить прогресс, показать рейтинг, обеспечить рекламные награды и техническую диагностику. Для автономной сборки сетевых отправок игрового прогресса разработчику не предусмотрено. Если владелец сайта добавит аналитику, иные сервисы или сбор данных, он обязан обновить политику и выполнить применимые требования до включения этих функций.\n5. Вы можете изменить настройки, сбросить игровой прогресс или удалить данные сайта через настройки браузера. Сброс при активном SDK синхронизирует новое игровое состояние по возможности; он не является запросом на полное удаление данных из систем платформы. Для реализации прав на доступ, исправление, удаление и иных применимых прав обращайтесь по контакту правообладателя и/или к платформе по соответствующим данным. Права по обязательному законодательству сохраняются.\n6. Политика может уточняться при изменении функций и правил площадки. Обновлённая редакция должна быть доступна до соответствующего изменения обработки.\n\n## English\n\n**Draft: complete the controller's identity, contact, applicable legal basis, jurisdiction-specific disclosures and hosting information before publication.** This notice describes the supplied game, not the platform's independent processing.\n\nThe game does not require separate registration or request the player's name, email, phone, precise location, files, microphone or camera. No developer analytics endpoint, independent ad network or developer server is included. When hosted, the browser requests game files from the host.\n\nLocal browser storage keeps progress, resources, upgrades, statistics, language/audio/effects settings, active run, daily bonus timestamp, revision and backups. Up to 300 timestamped game events remain locally for diagnostic use. The standalone PWA may cache its own files. Local data persists until overwritten or site data is cleared; the in-game reset does not clear all backup copies, browser cache or diagnostic history. A conflict archive may persist until site data is cleared.\n\nOn Yandex Games the platform SDK retrieves/saves game progress, provides time, submits trial scores and displays the public names and scores provided by the leaderboard. Leaderboard names are not persisted by the game. Advertising is handled by the platform SDK. Platform account, identifiers, network/technical data and advertising processing are governed by https://yandex.ru/legal/confidential/ and https://yandex.ru/legal/games_termsofuse/ . Platform retention is controlled by the platform. This game does not transmit progress to a separate developer endpoint.\n\nData is used to provide gameplay, restore progress and preferences, display rankings, provide ad rewards and enable local diagnostics. Users can reset progress and clear site storage, and contact the rights holder or platform as applicable about their statutory rights. Resetting progress does not request deletion of all platform data. If a host introduces analytics or other data processing, the operator must update this notice and fulfill applicable obligations before enabling it. This notice does not limit mandatory statutory rights.\n",
+  "notices": "# Уведомления о сторонних компонентах / Third-party notices\n\nОбласть проверки: исходный ZIP и Yandex ZIP Abyss Bastion 1.0.4, 12.12.2026.\n\n## Компоненты, используемые при запуске\n\n- Yandex Games SDK — предоставляется платформой по `/sdk.js`. Сам файл SDK не включён в архив. Использование по условиям платформы и официальной документации; права на SDK не передаются лицензией игры. https://yandex.ru/legal/licensegames/ru/ ; https://yandex.ru/dev/games/doc/ru/sdk/sdk-about\n- Web APIs (Canvas 2D, Web Audio, Storage, DOM, Service Worker) — функции среды выполнения браузера. Реализация браузера не распространяется с игрой.\n- System UI и sans-serif, стандартные Unicode-символы, (ромбы, звёзды и другие текстовые знаки): визуализация шрифтами, установленными в устройстве. Файлы шрифтов в поставке отсутствуют; права на сами шрифты остаются у их правообладателей. Скриншоты интерфейса могут содержать отрисованные системные глифы. Не извлекать эти глифы и не продавать как собственный набор иконок.\n\n## Инструменты сборки и тестирования (не включены в игру)\n\n- esbuild — MIT; необязательный динамический импорт в `tools/build.mjs`; в проверенной сборке отсутствует минификация. https://github.com/evanw/esbuild/blob/main/LICENSE.md\n- Pillow — HPND, внешний инструмент обработки собственных иконок, не поставляется с игрой: https://github.com/python-pillow/Pillow/blob/main/LICENSE\n- Playwright — Apache-2.0; импортируется Python-скриптами тестов и генерации обложки, код пакета не включён. https://github.com/microsoft/playwright/blob/main/LICENSE\n- Chromium — браузер с собственными и сторонними лицензиями; используется внешним инструментом, не поставляется с игрой. https://www.chromium.org/\n- Node.js и Python — внешние среды разработки, их дистрибутивы не входят в ZIP.\n\nПри включении копий стороннего кода, библиотек, шрифтов или иных материалов обновить этот реестр, записать точную версию, источник, правообладателя, лицензию и выполнить все применимые условия, включая сохранение обязательных уведомлений. Не распространять настоящий текст как лицензию на чужие компоненты.\n\n## Материалы, созданные для проекта\n\nГрафика формируется в `src/render.js`, звук — в `src/audio.js`, уровни и параметры — в `src/content.js`. Иконка и обложка заново созданы генератором `tools/store-art.py` в версии 1.0.4 из собственных процедурных глифов. Производные иконки создаются Pillow, см. `tools/icons.py`. Сторонние растровые ресурсы, шрифты или аудиозаписи не включены. Исходный генератор промоматериалов находится в `tools/store-art.py`. Встроенные сторонние наборы спрайтов, звуков и шрифтов не обнаружены. История общения указывает на разработку с помощью ИИ; отдельная документальная проверка авторства и совпадений с чужими работами не проведена. Это уведомление не является сертификатом исключительных прав.\n"
+};
+
 
 
 
@@ -1002,7 +1111,6 @@ function track(event, detail = null) { try {
     const key = 'dungeon-lord-events', arr = JSON.parse(localStorage.getItem(key) || '[]');
     arr.push({ event, detail, level: g?.level ?? null, at: Date.now() });
     localStorage.setItem(key, JSON.stringify(arr.slice(-300)));
-    globalThis.DL_ANALYTICS?.(arr.at(-1));
 }
 catch { } }
 const $ = s => document.querySelector(s), app = $('#app'), platform = new Platform(), audio = new AudioEngine();
@@ -1010,7 +1118,7 @@ let p, lang = 'ru', g = null, renderer = null, screen = 'campaign', difficulty =
 const L = (ru, en) => lang === 'ru' ? ru : en, name = o => o[lang], desc = o => o[lang === 'ru' ? 'descRu' : 'descEn'];
 const btn = (text, action, cls = '', disabled = false, extra = '') => `<button data-action="${action}" class="${cls}" ${disabled ? 'disabled' : ''} ${extra}>${text}</button>`;
 const esc = s => String(s).replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
-function setLang() { lang = p.settings.lang === 'auto' ? (platform.lang().startsWith('ru') ? 'ru' : 'en') : p.settings.lang; document.documentElement.lang = lang; document.title = L('Хозяин подземелья', 'Dungeon Lord'); }
+function setLang() { lang = p.settings.lang === 'auto' ? (platform.lang().startsWith('ru') ? 'ru' : 'en') : p.settings.lang; document.documentElement.lang = lang; document.title = L('Оплот Бездны', 'Abyss Bastion'); }
 function settingsAudio() { audio.sound = p.settings.sound; audio.music = p.settings.music; }
 function save(cloud = false) { if (g) {
     g.selected = selected;
@@ -1036,8 +1144,8 @@ function save(cloud = false) { if (g) {
     platform.cloud(p); }
 function toast(s) { document.querySelector('.toast')?.remove(); const el = document.createElement('div'); el.className = 'toast'; el.setAttribute('role', 'status'); el.textContent = s; document.body.append(el); clearTimeout(toastTimer); toastTimer = setTimeout(() => el.remove(), 2600); }
 function status() { const active = !!g && screen === 'game' && ['prep', 'battle'].includes(g.phase) && !paused && !hidden && !blurred && !conflict && !platformPaused && !modal && !adLock; platform.gameplay(active); audio.muted = hidden || blurred || conflict || platformPaused || adLock || paused || modal; return active; }
-function header() { return `<header class="header"><div class="brand"><div class="crest">◆</div><div><div class="eyebrow">Dungeon Lord · ${VERSION}</div><h1>${L('Хозяин подземелья', 'Dungeon Lord')}</h1></div></div><div class="row"><span class="eyebrow">◆ ${p.gems}</span><small id="save-status" role="status">${Date.now() - saveNotice < 1800 ? L('✓ Сохранено', '✓ Saved') : ''}</small>${btn(p.settings.sound || p.settings.music ? '◖))' : '◖×', 'mute', '', '', `aria-label="${L('Звук', 'Sound')}"`)}${btn('⚙ ' + L('Настройки', 'Settings'), 'settings')}${screen === 'game' ? btn(L('Карта', 'Map'), 'home') : ''}</div></header>`; }
-function footer() { return `<div class="footer">${L('Одиночная стратегия · сохранение прогресса автоматически', 'Single-player strategy · progress saved automatically')} · v${VERSION}</div>`; }
+function header() { return `<header class="header"><div class="brand"><div class="crest">◆</div><div><div class="eyebrow">Abyss Bastion · ${VERSION}</div><h1>${L('Оплот Бездны', 'Abyss Bastion')}</h1></div></div><div class="row"><span class="eyebrow">◆ ${p.gems}</span><small id="save-status" role="status">${Date.now() - saveNotice < 1800 ? L('✓ Сохранено', '✓ Saved') : ''}</small>${btn(p.settings.sound || p.settings.music ? '◖))' : '◖×', 'mute', '', '', `aria-label="${L('Звук', 'Sound')}"`)}${btn(L('Настройки', 'Settings'), 'settings')}${screen === 'game' ? btn(L('Карта', 'Map'), 'home') : ''}</div></header>`; }
+function footer() { return `<div class="footer"><span>${L('Одиночная стратегия · сохранение прогресса автоматически', 'Single-player strategy · progress saved automatically')} · v${VERSION}</span> ${btn(L('Об игре и правах','About & legal'),'about','legal-link')}</div>`; }
 function renderHome() {
     renderer = null;
     document.body.classList.remove('playing');
@@ -1074,7 +1182,7 @@ async function loadLeaders() { const target = $('#leaderlist'); if (!target)
     target.append(d);
 } if (entries.length)
     $('#leaderstatus').textContent = L('Глобальная таблица', 'Global ranking'); }
-function renderGame() { screen = 'game'; document.body.classList.add('playing'); const b = biomes[Math.floor((g.level - 1) / 6)]; app.innerHTML = header() + `<div class="gamegrid"><section class="panel battlepanel"><div class="row spread"><div><div class="eyebrow">${g.endless ? L('Испытание', 'Trial') : L('Уровень', 'Level') + ' ' + g.level} · ${name(DIFF[g.diff])}</div><h2>${b[lang === 'ru' ? 1 : 2]}</h2></div><div class="row">${btn('Ⅱ', 'pause', '', '', `aria-label="${L('Пауза', 'Pause')}" id="pause"`)}${btn('1×', 'speed', '', '', `id="speed"`)}</div></div><div class="hud"><div><small>${L('Золото', 'Gold')}</small><b class="gold" id="gold"></b><small id="income"></small></div><div><small>${L('Сердце', 'Heart')}</small><b class="hp" id="hp"></b><div class="meter" style="--meter:#f38ca5"><i id="hp-meter"></i></div></div><div><small>${L('Мана', 'Mana')}</small><b class="mana" id="mana"></b><div class="meter"><i id="mana-meter"></i></div></div><div><small>${L('Волна', 'Wave')}</small><b id="wave"></b><div class="meter" style="--meter:#75cbbb"><i id="wave-meter"></i></div></div></div><div class="canvaswrap"><div id="pause-overlay" class="pause-overlay" hidden>${L('Пауза', 'Paused')}</div><canvas id="board" aria-label="${L('Карта подземелья', 'Dungeon map')}" tabindex="0"></canvas></div><div class="legend"><span>${L('Вход', 'Entrance')}</span><span>${L('Сердце', 'Heart')}</span><span>${L('Камеры — монстры и комнаты', 'Cells — monsters and rooms')}</span></div><div class="hint" id="hint"></div><div class="selected-summary" id="selected-summary"></div><div class="wave-preview" id="wave-preview"></div><div class="controls">${btn(L('Начать волну', 'Start wave'), 'start', 'primary', false, 'id="start"')}${btn(L('Починка · ', 'Repair · ') + REPAIR_COST, 'repair', '', false, 'id="repair"')}${btn(L('Улучшить', 'Upgrade'), 'upgrade', '', false, 'id="upgrade"')}${btn(L('Продать', 'Sell'), 'sell', '', false, 'id="sell"')}${btn(L('Отмена', 'Undo'), 'undo', '', false, 'id="undo"')}${btn(L('Цель', 'Target'), 'priority', '', false, 'id="priority"')}</div><div class="battle-spells"><h3>${L('Заклинания', 'Spells')}</h3><div class="spellbar">${btn(L('Метеор · 45', 'Meteor · 45'), 'spell:meteor', '', false, 'id="meteor"')}${btn(L('Лёд · 25', 'Freeze · 25'), 'spell:freeze', '', false, 'id="freeze"')}${btn(L('Лечение · 35', 'Heal · 35'), 'spell:heal', '', false, 'id="heal"')}</div></div></section><button class="mobile-arsenal" data-action="shop-toggle">${L('Арсенал', 'Arsenal')} ▴</button><aside class="panel shop ${shopOpen ? 'open' : ''}"><div class="shop-tabs">${[['monster', L('Монстры', 'Monsters')], ['trap', L('Ловушки', 'Traps')], ['room', L('Комнаты', 'Rooms')]].map(([k, t]) => btn(t, 'shop-tab:' + k, k === shopTab ? 'active' : '')).join('')}</div><h3 class="shop-title">${L('Арсенал подземелья', 'Dungeon arsenal')}</h3>${[['monster', L('Монстры', 'Monsters')], ['trap', L('Ловушки', 'Traps')], ['room', L('Комнаты', 'Rooms')]].map(([kind, label]) => `<div class="shop-section" data-kind="${kind}"><h3>${label}</h3><div class="shopgrid">${Object.values(ITEMS).filter(a => a.kind === kind).map(a => btn(`<canvas width="64" height="64" data-glyph="${a.id}"></canvas><span class="itemname">${name(a)}<br><small>${a.unlock > g.level ? '🔒 ' + a.unlock : '● ' + a.cost}</small></span>`, 'item:' + a.id, 'item', false, `data-item="${a.id}"`)).join('')}</div></div>`).join('')}<div class="iteminfo" id="iteminfo"></div><small>${L('Постройки доступны между волнами. Магия — во время боя.', 'Build between waves. Cast spells during battle.')}</small></aside></div>` + footer(); window.scrollTo(0, 0); renderer = new Renderer($('#board')); applyShop(); for (const c of document.querySelectorAll('[data-glyph]')) {
+function renderGame() { screen = 'game'; document.body.classList.add('playing'); const b = biomes[Math.floor((g.level - 1) / 6)]; app.innerHTML = header() + `<div class="gamegrid"><section class="panel battlepanel"><div class="row spread"><div><div class="eyebrow">${g.endless ? L('Испытание', 'Trial') : L('Уровень', 'Level') + ' ' + g.level} · ${name(DIFF[g.diff])}</div><h2>${b[lang === 'ru' ? 1 : 2]}</h2></div><div class="row">${btn('Ⅱ', 'pause', '', '', `aria-label="${L('Пауза', 'Pause')}" id="pause"`)}${btn('1×', 'speed', '', '', `id="speed"`)}</div></div><div class="hud"><div><small>${L('Золото', 'Gold')}</small><b class="gold" id="gold"></b><small id="income"></small></div><div><small>${L('Сердце', 'Heart')}</small><b class="hp" id="hp"></b><div class="meter" style="--meter:#f38ca5"><i id="hp-meter"></i></div></div><div><small>${L('Мана', 'Mana')}</small><b class="mana" id="mana"></b><div class="meter"><i id="mana-meter"></i></div></div><div><small>${L('Волна', 'Wave')}</small><b id="wave"></b><div class="meter" style="--meter:#75cbbb"><i id="wave-meter"></i></div></div></div><div class="canvaswrap"><div id="pause-overlay" class="pause-overlay" hidden>${L('Пауза', 'Paused')}</div><canvas id="board" aria-label="${L('Карта подземелья', 'Dungeon map')}" tabindex="0"></canvas></div><div class="legend"><span>${L('Вход', 'Entrance')}</span><span>${L('Сердце', 'Heart')}</span><span>${L('Камеры — монстры и комнаты', 'Cells — monsters and rooms')}</span></div><div class="hint" id="hint"></div><div class="selected-summary" id="selected-summary"></div><div class="wave-preview" id="wave-preview"></div><div class="controls">${btn(L('Начать волну', 'Start wave'), 'start', 'primary', false, 'id="start"')}${btn(L('Починка · ', 'Repair · ') + REPAIR_COST, 'repair', '', false, 'id="repair"')}${btn(L('Улучшить', 'Upgrade'), 'upgrade', '', false, 'id="upgrade"')}${btn(L('Продать', 'Sell'), 'sell', '', false, 'id="sell"')}${btn(L('Отмена', 'Undo'), 'undo', '', false, 'id="undo"')}${btn(L('Цель', 'Target'), 'priority', '', false, 'id="priority"')}</div><div class="battle-spells"><h3>${L('Заклинания', 'Spells')}</h3><div class="spellbar">${btn(L('Метеор · 45', 'Meteor · 45'), 'spell:meteor', '', false, `id="meteor" title="${L('Магический урон всем живым героям: 65 + 3 за уровень','Magic damage to all living heroes: 65 + 3 per level')}"`)}${btn(L('Лёд · 25', 'Freeze · 25'), 'spell:freeze', '', false, `id="freeze" title="${L('Замедление на 5 с, вор сопротивляется','Slow for 5 s; rogues resist')}"`)}${btn(L('Лечение · 35', 'Heal · 35'), 'spell:heal', '', false, `id="heal" title="${L('Восстановить до 32 HP сердца','Restore up to 32 heart HP')}"`)}</div></div></section><button class="mobile-arsenal" data-action="shop-toggle">${L('Арсенал', 'Arsenal')} ▴</button><aside class="panel shop ${shopOpen ? 'open' : ''}"><div class="shop-tabs">${[['monster', L('Монстры', 'Monsters')], ['trap', L('Ловушки', 'Traps')], ['room', L('Комнаты', 'Rooms')]].map(([k, t]) => btn(t, 'shop-tab:' + k, k === shopTab ? 'active' : '')).join('')}</div><h3 class="shop-title">${L('Арсенал подземелья', 'Dungeon arsenal')}</h3>${[['monster', L('Монстры', 'Monsters')], ['trap', L('Ловушки', 'Traps')], ['room', L('Комнаты', 'Rooms')]].map(([kind, label]) => `<div class="shop-section" data-kind="${kind}"><h3>${label}</h3><div class="shopgrid">${Object.values(ITEMS).filter(a => a.kind === kind).map(a => btn(`<canvas width="64" height="64" data-glyph="${a.id}"></canvas><span class="itemname">${name(a)}<br><small>${a.unlock > g.level ? L('Ур. ', 'Lv. ') + a.unlock : '● ' + a.cost}</small></span>`, 'item:' + a.id, 'item', false, `data-item="${a.id}"`)).join('')}</div></div>`).join('')}<div class="iteminfo" id="iteminfo"></div><small>${L('Постройки доступны между волнами. Магия — во время боя.', 'Build between waves. Cast spells during battle.')}</small></aside></div>` + footer(); window.scrollTo(0, 0); renderer = new Renderer($('#board')); applyShop(); for (const c of document.querySelectorAll('[data-glyph]')) {
     const a = ITEMS[c.dataset.glyph];
     glyph(c.getContext('2d'), a.id, 32, 32, 49, a.color);
 } const board = $('#board'); function cell(e) { const r = board.getBoundingClientRect(); return [Math.floor((e.clientX - r.left) / r.width * W), Math.floor((e.clientY - r.top) / r.height * H)]; } board.addEventListener('contextmenu', e => e.preventDefault()); board.addEventListener('pointermove', e => { hover = cell(e); const b = g.buildings.find(b => b.x === hover[0] && b.y === hover[1]); board.title = b ? `${name(ITEMS[b.id])} · ${L('Ранг', 'Rank')} ${b.rank} · ${ITEMS[b.id].damage ? Math.round(ITEMS[b.id].damage * [1, 1.8, 2.8][b.rank - 1]) + ' / ' + ITEMS[b.id].interval + 's' : desc(ITEMS[b.id])}` : ''; }); board.addEventListener('pointerleave', () => hover = null); board.addEventListener('pointerup', e => { if (e.button !== 0 || paused || modal || adLock || platformPaused || hidden)
@@ -1155,8 +1263,9 @@ function resume() { if (p.run) {
 }
 else
     startLevel(unlocked(p)); }
-function settings() { dialog(L('Настройки', 'Settings'), `<div class="settings"><label>${L('Звуки', 'Sound')}<input type="checkbox" id="sound" ${p.settings.sound ? 'checked' : ''}></label><label>${L('Музыка', 'Music')}<input type="checkbox" id="music" ${p.settings.music ? 'checked' : ''}></label><label>${L('Язык', 'Language')}<select id="lang"><option value="auto" ${p.settings.lang === 'auto' ? 'selected' : ''}>Auto</option><option value="ru" ${p.settings.lang === 'ru' ? 'selected' : ''}>Русский</option><option value="en" ${p.settings.lang === 'en' ? 'selected' : ''}>English</option></select></label></div><div class="row">${g && !g.settled ? btn(L('Отказаться от битвы', 'Abandon battle'), 'abandon') : ''}${btn(L('Сброс прогресса', 'Reset progress'), 'reset')}</div>`); }
-function help() { dialog(L('Как играть', 'How to play'), `<div class="rules-diagram" aria-hidden="true"><span>⚔ → ▥ → ◆</span><span>　♟　　♟</span></div><p>${L('1. Выбери монстра или комнату справа и нажми на клетку вне коридора. Ловушки ставятся на самом пути.', '1. Pick a monster or room and tap a cell off the corridor. Place traps on the path.')}</p><p>${L('2. Гоблины хороши на поворотах. Казна приносит золото в бою. Выбери постройку на карте для улучшения или продажи.', '2. Goblins excel at corners. Treasuries earn gold during battle. Select a building on the map to upgrade or sell it.')}</p><p>${L('3. Начни волну. Герои движутся от входа к сердцу. Используй метеор, заморозку и лечение. После 3–4 волн — победа.', '3. Start the wave. Heroes march from the entrance to the heart. Use meteor, freeze and heal. Win after 3–4 waves.')}</p><p>${L('Рыцари и паладины устойчивы к физическому урону; маги — к магии, воры — к замедлению. Паладины восстанавливают здоровье, чемпион ускоряется при низком HP и устойчив к оглушению.', 'Knights and paladins resist physical attacks; mages resist magic and rogues resist slowing. Paladins regenerate; champions enrage at low HP and resist stuns.')}</p><p>${L('4. Кристаллы трать на исследования между уровнями. На ПК: стрелки + Enter на карте, пробел — пауза.', '4. Spend gems on research between levels. Desktop: arrows + Enter on the map, Space to pause.')}</p>`); }
+function about() { dialog(L('Об игре и правах','About & legal'), `<p><b>${L('Оплот Бездны','Abyss Bastion')} · ${VERSION}</b></p><p>© 2026 ${L('Все права на принадлежащие правообладателю материалы защищены.','All rights in rights-holder-owned materials reserved.')}</p><p>${L('Процедурная графика и синтез звука созданы для проекта. Код и ресурсы не распространяются по открытой лицензии. Условия сторонних компонентов и площадки действуют отдельно.','Procedural art and synthesized audio were created for this project. The code and assets are not open source. Third-party and platform terms apply separately.')}</p><p>${L('Прогресс, настройки и последние 300 игровых событий хранятся в браузере. На Яндекс Играх прогресс и очки испытания передаются через SDK. Реклама обслуживается площадкой. Игра не запрашивает имя, почту или геолокацию у игрока; рейтинг показывает публичные имена, предоставленные площадкой.','Progress, settings and the latest 300 game events are stored in the browser. On Yandex Games progress and trial scores are sent through the SDK. Ads are served by the platform. The game does not request your name, email or location; ranking displays platform-provided public names.')}</p><p>${L('Полные условия и политика включены в проект: LICENSE.txt, EULA.txt, PRIVACY_POLICY.md, THIRD_PARTY_NOTICES.md.','Full terms and policy are included in the project: LICENSE.txt, EULA.txt, PRIVACY_POLICY.md, THIRD_PARTY_NOTICES.md.')}</p><div class="row legal-actions">${btn(L('Лицензия','License'),'legal:license')}${btn('EULA','legal:eula')}${btn(L('Конфиденциальность','Privacy'),'legal:privacy')}${btn(L('Сторонние компоненты','Third-party notices'),'legal:notices')}</div>`); }
+function settings() { dialog(L('Настройки', 'Settings'), `<div class="settings"><label>${L('Звуки', 'Sound')}<input type="checkbox" id="sound" ${p.settings.sound ? 'checked' : ''}></label><label>${L('Музыка', 'Music')}<input type="checkbox" id="music" ${p.settings.music ? 'checked' : ''}></label><label>${L('Язык', 'Language')}<select id="lang"><option value="auto" ${p.settings.lang === 'auto' ? 'selected' : ''}>Auto</option><option value="ru" ${p.settings.lang === 'ru' ? 'selected' : ''}>Русский</option><option value="en" ${p.settings.lang === 'en' ? 'selected' : ''}>English</option></select></label><label>${L('Боевые эффекты','Battle effects')}<select id="effects"><option value="auto" ${p.settings.effects==='auto'?'selected':''}>${L('Авто','Auto')}</option><option value="full" ${p.settings.effects==='full'?'selected':''}>${L('Максимум','Full')}</option><option value="low" ${p.settings.effects==='low'?'selected':''}>${L('Минимум','Low')}</option></select></label></div><div class="row">${g && !g.settled ? btn(L('Отказаться от битвы', 'Abandon battle'), 'abandon') : ''}${btn(L('Сброс прогресса', 'Reset progress'), 'reset')}</div>`); }
+function help() { dialog(L('Как играть', 'How to play'), `<div class="rules-diagram" aria-hidden="true"><span><span class="rule-icon rule-gate"></span> → <span class="rule-icon rule-trap"></span> → <span class="rule-icon rule-heart"></span></span><span><span class="rule-icon rule-guard"></span>　<span class="rule-icon rule-guard"></span></span></div><p>${L('1. Выбери монстра или комнату справа и нажми на клетку вне коридора. Ловушки ставятся на самом пути.', '1. Pick a monster or room and tap a cell off the corridor. Place traps on the path.')}</p><p>${L('2. Гоблины хороши на поворотах. Казна приносит золото в бою. Выбери постройку на карте для улучшения или продажи.', '2. Goblins excel at corners. Treasuries earn gold during battle. Select a building on the map to upgrade or sell it.')}</p><p>${L('3. Начни волну. Герои движутся от входа к сердцу. Используй метеор, заморозку и лечение. После 3–4 волн — победа.', '3. Start the wave. Heroes march from the entrance to the heart. Use meteor, freeze and heal. Win after 3–4 waves.')}</p><p>${L('Рыцари и паладины устойчивы к физическому урону; маги — к магии, воры — к замедлению. Паладины восстанавливают здоровье, чемпион ускоряется при низком HP и устойчив к оглушению.', 'Knights and paladins resist physical attacks; mages resist magic and rogues resist slowing. Paladins regenerate; champions enrage at low HP and resist stuns.')}</p><p>${L('4. Кристаллы трать на исследования между уровнями. На ПК: стрелки + Enter на карте, пробел — пауза.', '4. Spend gems on research between levels. Desktop: arrows + Enter on the map, Space to pause.')}</p>`); }
 async function doAd(rewarded) { if (adLock)
     return false; adLock = true; status(); updateHUD(); try {
     const r = await platform.ad(rewarded);
@@ -1178,7 +1287,7 @@ async function action(a) { if (a === 'accept-remote' && conflict) {
         toast(L('Не удалось сохранить резервную копию', 'Could not archive local copy'));
     return;
 } if (adLock || conflict)
-    return; audio.unlock(); let [id, v] = a.split(':'); if (id === 'settings')
+    return; audio.unlock(); let [id, v] = a.split(':'); if (id === 'about') return about(); if (id === 'legal' && Object.hasOwn(LEGAL,v)) return dialog(L('Правовые документы','Legal documents'), `<pre class="legal-text">${esc(LEGAL[v])}</pre><div class="row">${btn(L('Назад','Back'),'about')}</div>`); if (id === 'settings')
     return settings(); if (id === 'help')
     return help(); if (id === 'close') {
     if (g?.settled)
@@ -1320,7 +1429,7 @@ async function action(a) { if (a === 'accept-remote' && conflict) {
     save();
 } if (id === 'spell' && !paused && !platformPaused && !hidden && g.spell(v)) {
     track('spell_cast', v);
-    audio.fx('spell');
+    audio.fx(v);
     save();
 } updateHUD(); }
 document.addEventListener('click', e => { const el = e.target.closest('[data-action]'); if (el && !el.disabled && (!modal || el.closest('.dialogback')))
@@ -1341,10 +1450,11 @@ else if (id === 'lang') {
     setLang();
     save(true);
     closeDialog(false);
-    if (g)
-        renderGame();
-    else
-        renderHome();
+    if (g) renderGame();
+    else renderHome();
+} else if (id === 'effects') {
+    p.settings.effects = ['auto','full','low'].includes(e.target.value) ? e.target.value : 'auto';
+    save(true);
 } });
 document.addEventListener('keydown', e => { if (e.key === 'Tab' && modal) {
     const nodes = [...document.querySelectorAll('.dialogback button:not(:disabled),.dialogback input,.dialogback select')];
@@ -1380,6 +1490,7 @@ platform.onSaveError = reason => { if (reason === 'conflict') {
     status();
     dialog(L('Конфликт сохранения', 'Save conflict'), `<p>${L('Облако изменилось на другом устройстве. Загрузи облачную копию; локальная будет сохранена отдельно.', 'Cloud progress changed on another device. Load cloud copy; the local copy will be archived.')}</p>${btn(L('Загрузить облачную копию', 'Load cloud copy'), 'accept-remote', 'primary')}`, false);
 }
+else if (reason === 'size') toast(L('Сохранение слишком велико для облака; локальная копия сохранена при наличии хранилища', 'Save too large for cloud; local copy kept if storage available'));
 else
     toast(L('Облако недоступно, повторяем сохранение', 'Cloud unavailable; retrying save')); };
 window.addEventListener('pagehide', () => { if (p)
@@ -1388,9 +1499,10 @@ platform.onPause = () => { platformPaused = true; status(); };
 platform.onResume = () => { platformPaused = false; status(); };
 function loop(t) { const dt = last ? Math.max(0, Math.min(.25, (t - last) / 1000 || 0)) : 0; last = t; if (g && screen === 'game' && renderer) {
     if (status() && g.phase === 'battle') {
-        const before = g.phase;
+        const before = g.phase, escapedBefore=g.escaped;
         for (let i = 0; i < speed; i++)
             g.tick(dt);
+        if(g.escaped>escapedBefore) audio.fx("breach");
         if (g.phase !== before) {
             chosen = null;
             save(true);
@@ -1411,8 +1523,10 @@ function loop(t) { const dt = last ? Math.max(0, Math.min(.25, (t - last) / 1000
             save();
         }
     }
+    if (g.phase === 'prep' && status()) g.effects = g.effects.filter(e=>(e.ttl-=dt)>0);
     if (t - frameAt > 33) {
         frameAt = t;
+        renderer.quality(p.settings.effects);
         renderer.draw(g, selected, hover, g.elapsed, chosen);
         if (t - hudAt >= 100) {
             hudAt = t;
@@ -1426,6 +1540,6 @@ function loop(t) { const dt = last ? Math.max(0, Math.min(.25, (t - last) / 1000
 } audio.update(); requestAnimationFrame(loop); }
 (async () => { await platform.init(); p = await platform.load(); setLang(); settingsAudio(); renderHome(); platform.ready(); if (platform.player && p.updated > platform.cloudSeen)
     platform.cloud(p); if (!p.tutorialDone)
-    dialog(L('Добро пожаловать!', 'Welcome!'), `<div class="rules-diagram">⚔ → ▥ → ◆</div><p>${L('1. Выбери монстра. 2. Поставь его вне коридора. 3. Начни волну и защищай сердце.', '1. Select a monster. 2. Place it off the corridor. 3. Start the wave and defend the heart.')}</p>${btn(L('Понятно, играть!', 'Got it, play!'), 'tutorial-done', 'primary')}`, false); requestAnimationFrame(loop); })();
+    dialog(L('Добро пожаловать!', 'Welcome!'), `<div class="rules-diagram"><span class="rule-icon rule-gate"></span> → <span class="rule-icon rule-trap"></span> → <span class="rule-icon rule-heart"></span></div><p>${L('1. Выбери монстра. 2. Поставь его вне коридора. 3. Начни волну и защищай сердце.', '1. Select a monster. 2. Place it off the corridor. 3. Start the wave and defend the heart.')}</p>${btn(L('Понятно, играть!', 'Got it, play!'), 'tutorial-done', 'primary')}`, false); requestAnimationFrame(loop); })();
 
 })();

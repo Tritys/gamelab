@@ -30,12 +30,12 @@ export const dailyReward=s=>Math.min(Math.max(40,Math.floor(campaignGoal(s)*.08)
 export const eventReward=s=>Math.min(Math.max(100,Math.floor(campaignGoal(s)*.15)),Math.max(100*3**s.location,Math.floor(passive(s)*180)));
 export const ingredientCost=(s,id)=>Math.max(1,Math.ceil(recipes[id].cost*(1-Math.min(.3,s.workers[0]*.03))));
 export const recovery=s=>s.coins<ingredientCost(s,0)&&passive(s)===0&&totalStock(s)===0&&!s.job;
-export const canBake=(s,n=1)=>!s.job&&s.heat>20&&s.stock[s.selected]+n<=999&&(s.coins>=ingredientCost(s,s.selected)*n||(n===1&&s.selected===0&&recovery(s)));
+export const canBake=(s,n=1)=>Number.isInteger(n)&&n>=1&&n<=5&&s.known[s.selected]&&!s.job&&s.heat>20&&s.stock[s.selected]+n<=999&&(s.coins>=ingredientCost(s,s.selected)*n||(n===1&&s.selected===0&&recovery(s)));
 export const totalStock=s=>s.stock.reduce((a,b)=>a+b,0);
 export const uniqueMade=s=>s.made.filter(n=>n>0).length;
 export const requirements=[[0,0,0],[5,3,3],[12,6,7],[22,10,12],[35,15,20],[50,20,recipes.length]];
-export const canMove=s=>{const req=requirements[s.location+1];return s.location<locations.length-1&&s.coins>=campaignGoal(s)&&s.served>=req[0]&&s.manualServed>=req[1]&&uniqueMade(s)>=req[2];};
-export const canFinish=s=>!s.won&&s.location===locations.length-1&&s.served>=50&&s.manualServed>=20&&uniqueMade(s)===recipes.length&&s.known.every(Boolean)&&s.finalServed&&s.coins>=100000;
+export const canMove=s=>{const req=requirements[s.location+1];return !s.job&&s.location<locations.length-1&&s.coins>=campaignGoal(s)&&s.served>=req[0]&&s.manualServed>=req[1]&&uniqueMade(s)>=req[2];};
+export const canFinish=s=>!s.job&&!s.won&&s.location===locations.length-1&&s.served>=50&&s.manualServed>=20&&uniqueMade(s)===recipes.length&&s.known.every(Boolean)&&s.finalServed&&s.coins>=100000;
 export const qualityFactors=[.65,1,1.5];
 export const qualityPrice=(s,id,q)=>Math.max(1,Math.round(sellPrice(s,id)*qualityFactors[q]));
 function reconcile(s,id){const a=s.qualityStock[id];if(a.reduce((x,y)=>x+y,0)!==s.stock[id])s.qualityStock[id]=[0,s.stock[id],0];return s.qualityStock[id];}
@@ -43,8 +43,8 @@ export function stockValue(s,id,n=s.stock[id]){const a=reconcile(s,id);let value
 function take(s,id,n){const value=stockValue(s,id,n),a=s.qualityStock[id];s.stock[id]-=n;for(let q=0;q<3;q++){const k=Math.min(n,a[q]);a[q]-=k;n-=k;}return value;}
 export const reserved=(s,id)=>Math.min(s.stock[id],(s.location===4&&id===recipes.length-1&&!s.finalServed?1:0)+s.orders.filter(o=>o.recipe===id).reduce((a,o)=>a+o.qty,0));
 export const batchDuration=(s,id)=>duration(s,id)*(s.heat<40?1.4:1);
-export function tick(s,dt,now=Date.now()){dt=clamp(dt,0,28800);rollDay(s,now);s.playSeconds+=dt;const boosted=Math.min(dt,s.boost);earn(s,passive(s)*(dt+boosted));s.boost=Math.max(0,s.boost-dt);let changed=false;
- if(s.workers.reduce((a,b)=>a+b,0)>=2){s.autoProgress+=dt;const interval=autoInterval(s),n=Math.floor(s.autoProgress/interval);if(n){s.autoProgress-=n*interval;s.served+=n;s.autoServed+=n;earn(s,n*Math.round(recipes[s.location*6].price*.8));changed=true;}}
+export function tick(s,dt,now=Date.now()){dt=clamp(dt,0,28800);rollDay(s,now);s.playSeconds=Math.min(MAX,s.playSeconds+dt);const boosted=Math.min(dt,s.boost);earn(s,passive(s)*(dt+boosted));s.boost=Math.max(0,s.boost-dt);let changed=false;
+ if(s.workers.reduce((a,b)=>a+b,0)>=2){s.autoProgress+=dt;const interval=autoInterval(s),n=Math.floor(s.autoProgress/interval);if(n){s.autoProgress-=n*interval;const served=Math.min(n,MAX-s.served);s.served+=served;s.autoServed+=served;earn(s,n*Math.round(recipes[s.location*6].price*.8));changed=true;}}
  const cool=.35/(1+s.workers[1]*.2);let left=dt;
  while(left>1e-8){if(!s.job||s.heat<=20+1e-8){s.heat=Math.max(0,s.heat-left*cool);break;}const j=s.job,part=Math.min(left,j.left,(s.heat-20)/cool);s.heat=Math.max(0,s.heat-part*cool);j.left-=part;left-=part;if(j.left>1e-8){s.heat=Math.max(0,s.heat-left*cool);break;}const q=s.heat>=Math.max(45,50-s.workers[6])&&s.heat<=85?2:s.heat>=95||s.heat<20?0:1;reconcile(s,j.recipe)[q]++;s.stock[j.recipe]++;s.made[j.recipe]++;s.baked++;s.manualBonus=Math.min(10,s.manualBonus+1);s.heat=Math.max(0,s.heat-3);changed=true;if(--j.remaining>0){j.total=batchDuration(s,j.recipe);j.left=j.total;}else s.job=null;}
  if(changed)s.progressAt=Math.max(s.progressAt,now);return changed;}

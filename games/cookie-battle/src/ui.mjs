@@ -2,7 +2,7 @@ import {factions} from './content.mjs';
 export function createUI(tr){
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const label=c=>tr(c.name,c.en), fName=f=>tr(f.name,f.en),land=f=>tr(f.land,f.landEn);
-const title=()=>tr('Битва печенек','Cookie Battle');
+const title=()=>tr('Сахарные легионы','Sugar Legions');
 const rank=c=>tr(['Обычная','Редкая','Эпическая','Легендарная'][c.rarity],['Common','Rare','Epic','Legendary'][c.rarity]);
 const kind=c=>tr({unit:'Существо',wall:'Защита',spell:'Заклинание'}[c.type],{unit:'Unit',wall:'Wall',spell:'Spell'}[c.type]);
 function desc(c){const n=c.power;const effect=({none:tr('Атакует каждый раунд','Attacks every round'),wall:tr('Прочная защита и атака каждый раунд','Durable defender; attacks every round'),hit:tr(`Урон ${n} на линии, избыток в замок`,`Deal ${n} in lane; excess hits castle`),heal:tr(`Лечение замка +${n}`,`Heal castle ${n}`),shield:tr(`Щит замка +${n}`,`Castle shield +${n}`),rally:tr(`Всем союзникам, включая себя: атака +${n} (макс. 40)`,`All allies, including self: attack +${n} (max 40)`),splash:tr(`Урон ${n} всем врагам, избыток в замок`,`Deal ${n} to all foes; excess hits castle`),freeze:tr('Заморозка врага на ход','Freeze foe for one turn'),freezeAll:tr('Заморозка всех врагов','Freeze all foes')})[c.effect];return c.type!=='spell'&&!['none','wall'].includes(c.effect)?tr('При выставлении: ','On deploy: ')+effect:effect}

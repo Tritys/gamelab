@@ -1,46 +1,9 @@
+// Original, synthesized sound effects and ambient bed; no audio files or samples.
 export class AudioManager {
-    constructor() {
-        Object.defineProperty(this, "context", {
-            enumerable: true,
-            configurable: true,
-            writable: true,
-            value: null
-        });
-        Object.defineProperty(this, "lastSound", {
-            enumerable: true,
-            configurable: true,
-            writable: true,
-            value: 0
-        });
-    }
-    play(kind, volume) {
-        if (volume <= 0)
-            return;
-        try {
-            const Ctor = window.AudioContext || window.webkitAudioContext;
-            if (!Ctor)
-                return;
-            const ctx = this.context ?? (this.context = new Ctor());
-            if (kind === 'gather' && ctx.currentTime - this.lastSound < 0.045 && this.lastSound !== 0)
-                return;
-            this.lastSound = ctx.currentTime;
-            if (ctx.state === 'suspended')
-                void ctx.resume().catch(() => undefined);
-            const frequencies = { gather: 560, purchase: 740, achievement: 880, event: 440, victory: 1047 };
-            const osc = ctx.createOscillator(), gain = ctx.createGain();
-            const duration = kind === 'gather' ? 0.075 : 0.24;
-            osc.type = 'sine';
-            osc.frequency.value = frequencies[kind];
-            gain.gain.setValueAtTime(Math.max(.001, volume * .07), ctx.currentTime);
-            gain.gain.exponentialRampToValueAtTime(.001, ctx.currentTime + duration);
-            osc.connect(gain);
-            gain.connect(ctx.destination);
-            osc.start();
-            osc.stop(ctx.currentTime + duration);
-            osc.onended = () => { osc.disconnect(); gain.disconnect(); };
-        }
-        catch { /* Optional audio */ }
-    }
-    suspend() { void this.context?.suspend().catch(() => undefined); }
-    destroy() { void this.context?.close().catch(() => undefined); this.context = null; }
+ constructor(){this.context=null;this.lastGather=-Infinity;this.ambient=null;this.voices=0;}
+ getContext(){try{const Ctor=window.AudioContext||window.webkitAudioContext;if(!Ctor)return null;return this.context??(this.context=new Ctor());}catch{return null;}}
+ activate(){const ctx=this.getContext();if(!ctx)return;void ctx.resume().catch(()=>{});if(this.ambient){this.ambient.gain.gain.value=.012;return;}try{const gain=ctx.createGain();gain.gain.value=.012;gain.connect(ctx.destination);const osc=[55,82.41,110].map((freq,i)=>{const o=ctx.createOscillator();o.type='sine';o.frequency.value=freq;const g=ctx.createGain();g.gain.value=[.52,.23,.15][i];o.connect(g);g.connect(gain);o.start();return o;});this.ambient={gain,osc};}catch{/* optional */}}
+ play(kind,volume){if(volume<=0||this.voices>=12)return;const ctx=this.getContext();if(!ctx)return;try{if(ctx.state==='suspended')void ctx.resume().catch(()=>{});if(kind==='gather'&&ctx.currentTime-this.lastGather<.055)return;if(kind==='gather')this.lastGather=ctx.currentTime;const specs={gather:[680,1030,.085,'sine'],purchase:[440,880,.28,'triangle'],achievement:[520,1040,.4,'sine'],event:[150,48,.24,'triangle'],victory:[660,1320,.35,'sine']};const [start,end,duration,type]=specs[kind]??specs.gather;const osc=ctx.createOscillator(),gain=ctx.createGain(),now=ctx.currentTime;osc.type=type;osc.frequency.setValueAtTime(start,now);osc.frequency.exponentialRampToValueAtTime(end,now+duration);gain.gain.setValueAtTime(.001,now);gain.gain.linearRampToValueAtTime(Math.max(.001,Math.min(1,volume)*.08),now+.012);gain.gain.exponentialRampToValueAtTime(.001,now+duration);osc.connect(gain);gain.connect(ctx.destination);osc.onended=()=>{this.voices=Math.max(0,this.voices-1);osc.disconnect();gain.disconnect();};osc.start(now);osc.stop(now+duration);this.voices++;}catch{/* optional */}}
+ suspend(){if(this.ambient)this.ambient.gain.gain.value=0;if(this.context)void this.context.suspend().catch(()=>{});}
+ destroy(){if(this.context)void this.context.close().catch(()=>{});this.context=null;this.ambient=null;this.voices=0;}
 }

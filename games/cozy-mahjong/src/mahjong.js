@@ -2,7 +2,7 @@
 export const MAX_LEVEL=100;
 const suits=['wan','bamboo','dot'];
 export const SYMBOLS=[...suits.flatMap(s=>Array.from({length:9},(_,i)=>`${s}${i+1}`)), 'east','south','west','north','red','green','white', ...Array.from({length:4},(_,i)=>`flower${i+1}`),...Array.from({length:4},(_,i)=>`season${i+1}`)];
-export const matchKey=s=>s?.startsWith('flower')?'flower':s?.startsWith('season')?'season':s;
+export const matchKey=s=>typeof s==='string'?(s.startsWith('flower')?'flower':s.startsWith('season')?'season':s):null;
 export const matches=(a,b)=>SYMBOLS.includes(a)&&SYMBOLS.includes(b)&&matchKey(a)===matchKey(b);
 export const standardDeck=()=>SYMBOLS.flatMap(s=>Array(s.startsWith('flower')||s.startsWith('season')?1:4).fill(s));
 export function isFree(b,i){const t=b[i];if(!t||t.removed)return false;let l=false,r=false;for(const u of b){if(u===t||u.removed)continue;const dx=u.x-t.x,dy=Math.abs(u.y-t.y);if(u.z>t.z&&Math.abs(dx)<2&&dy<2)return false;if(u.z===t.z&&dy<2){if(dx===-2)l=true;if(dx===2)r=true;}}return !l||!r;}
@@ -34,7 +34,7 @@ function searchPlan(b,{budget=2500,rng=seeded(91213),matching=false}={}){if(!b.l
  const rank=new Map(f.map(i=>[i,rng()*8+tiles[i].z*1.1]));f.sort((a,c)=>rank.get(c)-rank.get(a));
  for(let k=0;k<f.length-1;k++)for(let j=k+1;j<f.length;j++){if(visits>=budget)return false;const a=f[k],c=f[j];if(matching&&!matches(tiles[a].symbol,tiles[c].symbol))continue;live[a]=live[c]=false;path.push([a,c]);if(search(left-2))return true;path.pop();live[a]=live[c]=true;}
  failed.add(key);return false;
- }return search(live.filter(Boolean).length)?path:null;
+ }const remaining=live.filter(Boolean).length;return remaining%2===0&&search(remaining)?path:null;
 }
 export function removalPlan(b,budget=2500){return searchPlan(b,{budget});}
 export function constructiveSolution(cfg,seed=cfg.seed){const b=geometry(cfg);for(let i=0;i<16;i++){const p=searchPlan(b,{rng:seeded(seed+i*31337),budget:3500});if(p)return p;}throw new Error('Layout generation failed');}

@@ -13,14 +13,14 @@ export function validateSession(s,unlocked){
    all.set(t.symbol,(all.get(t.symbol)||0)+1);
    if(!t.removed)counts.set(matchKey(t.symbol),(counts.get(matchKey(t.symbol))||0)+1);
   }
-  return !isWon(b)&&[...counts.values()].every(n=>n%2===0)&&[...original].every(([k,n])=>all.get(k)===n);
+  return !isWon(b)&&!b.some(t=>t.removed&&b.some(u=>!u.removed&&u.z>t.z&&Math.abs(u.x-t.x)<2&&Math.abs(u.y-t.y)<2))&&[...counts.values()].every(n=>n%2===0)&&[...original].every(([k,n])=>all.get(k)===n);
  }
  if(!valid(s.board))return null;
  const clean=b=>b.map(({id,x,y,z,symbol,removed})=>({id,x,y,z,symbol,removed}));
  // Accept only snapshots connected by a legal removal or by a shuffle.
  const history=[];let current=s.board;
- const snapshots=Array.isArray(s.history)?s.history.slice(-MAX_HISTORY).filter(h=>h&&valid(h.board)):[];
- for(let i=snapshots.length-1;i>=0;i--){const previous=snapshots[i].board;const changed=[];let legal=true,sameSymbols=true;
+ const snapshots=Array.isArray(s.history)?s.history.slice(-MAX_HISTORY):[];
+ for(let i=snapshots.length-1;i>=0;i--){if(!snapshots[i]||!valid(snapshots[i].board))break;const previous=snapshots[i].board;const changed=[];let legal=true,sameSymbols=true;
   for(let j=0;j<current.length;j++){const a=previous[j],b=current[j];if(a.removed&&!b.removed||a.removed&&a.symbol!==b.symbol){legal=false;break;}if(!a.removed&&b.removed)changed.push(j);if(a.symbol!==b.symbol)sameSymbols=false;}
   if(!legal||!(changed.length===0||changed.length===2&&sameSymbols&&matches(previous[changed[0]].symbol,previous[changed[1]].symbol)&&changed.every(j=>isFree(previous,j))))break;
   history.unshift({board:clean(previous),moves:previous.filter(t=>t.removed).length/2});current=previous;

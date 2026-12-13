@@ -229,13 +229,14 @@ export class YandexPlatform {
         return new Promise((resolve) => {
             let finished = false;
             let rewarded = false;
+            let rewardFailed = false;
             const finish = () => {
                 if (finished)
                     return;
                 finished = true;
                 this.adBusy = false;
                 window.clearTimeout(timer);
-                resolve(rewarded);
+                resolve(rewarded && !rewardFailed);
             };
             const timer = window.setTimeout(finish, 120000);
             try {
@@ -246,6 +247,7 @@ export class YandexPlatform {
                                 onReward();
                             }
                             catch (error) {
+                                rewardFailed = true;
                                 console.warn(error);
                             }
                         } },

@@ -1,0 +1,111 @@
+ПРОПРИЕТАРНАЯ ЛИЦЕНЗИЯ / PROPRIETARY GAME LICENSE
+«Сахарные легионы: Осада» / Sugar Legions: Siege
+Версия игры 1.0.7. Редакция лицензии 1.0.
+
+© 2026 [ФИО или полное наименование правообладателя].
+Все принадлежащие правообладателю права защищены.
+Контакт: [действительный email правообладателя].
+
+Перед публикацией правообладатель заполняет поля в квадратных скобках,
+подтверждает наличие необходимых прав и утверждает настоящий текст.
+
+1. Предмет лицензии. Игра включает программный код, интерфейс, графику,
+персонажей, анимации, звуковые эффекты, тексты и другие материалы, в той мере,
+в которой соответствующие права принадлежат правообладателю. Лицензия не
+распространяет исключительные права на неохраняемые идеи, правила игры,
+общедоступные элементы и материалы третьих лиц.
+
+2. Разрешенное использование. Правообладатель предоставляет пользователю
+безвозмездное, неисключительное, непередаваемое право запускать и использовать
+игру для личного развлечения в любой стране в течение периода ее доступности
+на официальных площадках, включая необходимые для этого технические копии.
+Если предоставлена автономная копия, ее личное использование разрешено на срок
+действия исключительных прав при соблюдении настоящих условий. Допускаются
+публикация собственных скриншотов и записей игрового процесса, обзоры,
+стримы и их обычная рекламная монетизация без ложного указания на связь с
+правообладателем и без нарушения прав третьих лиц.
+
+3. Ограничения. Без отдельного письменного разрешения запрещается, в той мере,
+в которой соответствующие права охраняются законом: переиздавать игру или
+размещать ее копии на сторонних сайтах; продавать или распространять ее код
+и ресурсы отдельно; создавать и распространять производные версии;
+использовать защищенные элементы в других продуктах; удалять уведомления об
+авторских правах из распространяемых копий. Эти ограничения не отменяют
+обязательных исключений из авторского права, законных прав пользователей,
+в том числе разрешенных законом случаев исследования и совместимости.
+
+4. Исходный код. Доступность файлов в браузере или репозитории сама по себе
+не предоставляет открытой лицензии на их повторное использование.
+Лицензии для разработчиков, подрядчиков и партнеров оформляются отдельно.
+
+5. Платформы и сторонние компоненты. Материалы и сервисы третьих лиц,
+включая SDK Яндекс Игр и системные шрифты, регулируются их собственными
+условиями. Настоящая лицензия не присваивает права на них. Правообладатель
+может отдельно предоставлять площадкам права на размещение, распространение,
+продвижение и монетизацию игры. Согласованные условия платформы и обязательные
+права ее пользователей настоящей лицензией не ограничиваются.
+
+6. Виртуальные ресурсы. Игровое золото, карты, звезды и эмблемы предназначены
+для использования в игре и не являются денежными средствами или правом
+собственности на охраняемые материалы. Реклама с вознаграждением регулируется
+правилами площадки и фактическими условиями игры.
+
+7. Обновления и доступность. Правообладатель вправе обновлять игру, исправлять
+ошибки, изменять баланс и прекращать предоставление онлайн-функций с учетом
+обязательных требований законодательства и условий площадки.
+
+8. Ответственность. Игра предоставляется в имеющемся состоянии в той мере,
+в которой это допускается применимым законом. Ничто в лицензии не исключает
+обязательные гарантии, права потребителей или ответственность, которую
+закон запрещает ограничивать.
+
+9. Прекращение. При существенном нарушении условий правообладатель вправе
+прекратить предоставленное разрешение в допустимом законом порядке.
+Положения об охраняемых правах и сторонних компонентах сохраняют действие.
+
+10. Контакты и закон. Обращения направляются по указанному выше контакту.
+Применяется обязательное законодательство соответствующей юрисдикции;
+права потребителей и обязательные правила о подсудности сохраняются.
+Обработка данных описывается отдельной политикой конфиденциальности.
+
+--- ENGLISH VERSION ---
+© 2026 [legal name of rights holder]. All rights held by the rights holder reserved.
+Contact: [valid support email].
+Complete the placeholders and approve this license before publication.
+
+1. Scope. The Game includes code, interface, artwork, characters, animations,
+sound effects and texts to the extent rights in them are held by the rights
+holder. Unprotected ideas, game rules, public-domain elements and third-party
+materials are not claimed as exclusive property under this license.
+2. Permission. Users receive a free, non-exclusive, non-transferable permission
+to play for personal entertainment worldwide while available on authorized
+platforms, including necessary technical copies. Where an offline copy is
+provided, personal use is permitted for the term of the exclusive rights,
+subject to these terms. Users may publish their own gameplay screenshots,
+recordings, reviews and streams, including ordinary ad monetization, without
+misrepresenting affiliation or violating third-party rights.
+3. Restrictions. To the extent legally protected, republication, unauthorized
+hosting, sale or separate redistribution of code or assets, distribution of
+derivative versions, reuse of protected elements in other products, and removal
+of copyright notices require separate written permission. Mandatory legal
+exceptions, including lawful examination and interoperability rights, remain.
+4. Source code. Browser or repository access does not constitute an open-source
+license. Developer and partner permissions are granted separately.
+5. Platforms and third parties. Third-party components and services, including
+Yandex Games SDK and system fonts, remain under their own terms. Platform
+hosting, distribution, promotion and monetization rights may be granted by
+separate agreements. This license does not restrict agreed platform rights or
+mandatory user rights.
+6. Virtual resources. Gold, cards, stars and emblems are for in-game use;
+they are not money or ownership of protected materials. Rewarded advertising
+is subject to platform rules and actual in-game conditions.
+7. Updates. The rights holder may update, rebalance, repair or discontinue online
+features, subject to mandatory law and applicable platform agreements.
+8. Liability. The Game is provided as available to the extent permitted by law.
+Mandatory consumer guarantees and liabilities that cannot lawfully be limited
+are not excluded.
+9. Termination. Material breach may result in lawful termination of permission.
+Provisions concerning protected rights and third-party components survive.
+10. Contact and law. Contact the rights holder using the address above.
+Mandatory applicable law, consumer rights and jurisdiction rules remain intact.
+Data processing is described in a separate privacy notice.

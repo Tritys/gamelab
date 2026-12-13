@@ -1,0 +1,23 @@
+ПРОПРИЕТАРНАЯ ЛИЦЕНЗИЯ / PROPRIETARY LICENSE
+«Оплот Бездны» / Abyss Bastion, версия 1.0.4
+
+Copyright © 2026 [ФИО или официальное наименование правообладателя].
+All rights reserved / Все права защищены.
+Контакт правообладателя: [адрес электронной почты].
+
+1. Объект лицензии. Условия распространяются на исходный и исполняемый код игры, созданные для неё графику, звуки, тексты, карты, дизайн, документацию и промоматериалы, в той мере, в которой правообладателю принадлежат права на эти материалы. Сторонние компоненты регулируются их собственными условиями (см. THIRD_PARTY_NOTICES.md).
+2. Сохранение прав. Предоставление экземпляра игры или исходного кода, включая доступ через репозиторий, не является отчуждением исключительных прав и не означает предоставления открытой лицензии. Все права, прямо не предоставленные настоящим документом, сохраняются за правообладателем в пределах применимого законодательства.
+3. Разрешённое использование. Пользователю разрешается пользоваться официально предоставленной копией игры в личных некоммерческих целях на условиях EULA.txt и применимых условий площадки. Дополнительные права на разработку, распространение, публикацию или коммерческое использование предоставляются только отдельным письменным соглашением с правообладателем.
+4. Ограничения. Без соответствующего разрешения запрещено воспроизводить и распространять игру или её существенные части за пределами разрешённого использования, публиковать неофициальные сборки, продавать или сублицензировать код и материалы, создавать и распространять производные продукты на их основе, удалять уведомления об авторских правах. Эти ограничения не затрагивают действия, разрешённые императивными нормами закона, а также права на сторонние компоненты по их собственным лицензиям.
+5. Площадки. Отдельные договоры с уполномоченными площадками могут предоставлять им и их пользователям права в объёме таких договоров. Настоящее уведомление их не отменяет и не ограничивает.
+6. Ответственность. Игра предоставляется в доступном состоянии. В пределах, допускаемых законом, правообладатель не обещает бесперебойную работу, отсутствие ошибок или сохранность прогресса. Настоящее положение не исключает обязательные гарантии, права потребителей или ответственность, которую нельзя ограничить по закону.
+7. Запросы разрешений: по указанному выше контакту.
+
+ENGLISH VERSION
+1. This license covers the game's source and executable code, artwork, audio, text, levels, design, documentation and promotional materials only to the extent that the rights holder owns the relevant rights. Third-party components remain subject to their own terms (see THIRD_PARTY_NOTICES.md).
+2. Providing a copy of the game or access to its repository does not transfer ownership or grant an open-source license. All rights not expressly granted are reserved to the extent permitted by law.
+3. Users may play an authorized copy for personal, non-commercial purposes under EULA.txt and applicable platform terms. Additional development, publication, distribution or commercial use requires separate written permission.
+4. Unauthorized reproduction, distribution, reuploading, sale, sublicensing, removal of copyright notices, or creation and distribution of derivative products is prohibited, except where mandatory law or applicable third-party licenses permit such activities.
+5. Separate agreements with authorized platforms may grant additional rights to those platforms and their users. This notice does not override them.
+6. The game is provided as available. To the extent allowed by law, uninterrupted operation, absence of errors and preservation of progress are not guaranteed. Mandatory consumer rights and non-excludable liability remain unaffected.
+7. Permission requests: contact the rights holder above.
