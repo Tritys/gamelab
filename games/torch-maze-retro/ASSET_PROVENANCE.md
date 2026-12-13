@@ -1,0 +1,5 @@
+# Catacomb Embers / Угли катакомб — 1.1.0
+
+All new visual resources are created directly in this project, not downloaded sprite packs: original pixel matrices (render.js), stone and biome patterns (render.js), torch and light rays (lighting.js), particles (render.js), UI (styles.css), and the inherited project SVG icon. Original synthetic audio via Web Audio (audio.js). System font names only; no font files. AI-assisted original work: no claim of exclusive rights where law does not recognize them. No third-party art or audio files added.
+
+The inherited Phaser 3.90.0 bundle is unchanged. See vendor/THIRD_PARTY_NOTICES.md and vendor/licenses/ for supplemental notices. Its complete reproducible provenance and exact versions of some bundled dependencies remain unverified. Network access to npm was unavailable in the build environment. Official release: https://www.phaser.io/download/release/v3.90.0. Yandex SDK loads from platform; no SDK file redistributed. Original game license is a template requiring rights holder and contact; no rights are asserted over open-source components. Title is provisional, not trademark-cleared.
