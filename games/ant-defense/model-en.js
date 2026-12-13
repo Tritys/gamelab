@@ -2,7 +2,7 @@ import { ants, enemies, difficulties, levelInfo, research, W, H, routes, commonT
 const num = (v, min, max, def = 0) => typeof v === 'number' && Number.isFinite(v) ? Math.max(min, Math.min(max, Math.floor(v))) : def;
 export function normalize(raw) { const s = raw && typeof raw === 'object' ? raw : {}; const stars = {}; for (const [k, v] of Object.entries(s.stars || {}))
     if (/^[0-3]:([1-9]|[1-4][0-9]|50)$/.test(k))
-        stars[k] = num(v, 0, 3); return { version: 2, rankBest: num(s.rankBest, 0, 1e9), milestones: Array.isArray(s.milestones) ? [...new Set(s.milestones.filter((x) => [5, 10, 20, 30, 50].includes(x)))] : [], challengeClears: Object.fromEntries(Object.entries(s.challengeClears || {}).filter(([k, v]) => /^[0-2]:[0-3]:([1-9]|[1-4][0-9]|50)$/.test(k) && typeof v === 'number').map(([k, v]) => [k, num(v, 0, 3)])), chitin: num(s.chitin, 0, 1e9), nectar: num(s.nectar, 0, 1e9), rooms: rooms.map((r, i) => num(s.rooms?.[i], 0, 3)), stats: { kills: num(s.stats?.kills, 0, 1e9), bosses: num(s.stats?.bosses, 0, 1e9), losses: num(s.stats?.losses, 0, 1e9), waves: num(s.stats?.waves, 0, 1e9), challengeWins: num(s.stats?.challengeWins, 0, 1e9), placed: num(s.stats?.placed, 0, 1e9), upgraded: num(s.stats?.upgraded, 0, 1e9), perfect: num(s.stats?.perfect, 0, 1e9), noAds: num(s.stats?.noAds, 0, 1e9), diverse: num(s.stats?.diverse, 0, 1e9), hardWins: num(s.stats?.hardWins, 0, 1e9) }, claims: Array.isArray(s.claims) ? [...new Set(s.claims.filter((x) => typeof x === 'string' && /^(a:|stars:|d:|w:)/.test(x) && x.length < 100))].filter(x => x.startsWith('a:') || x.startsWith('stars:') || x.startsWith('d:') || x.startsWith('w:')).slice(-500) : [], daily: typeof s.daily === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(s.daily) ? s.daily : '', dailyStreak: num(s.dailyStreak, 0, 7), dailyAd: typeof s.dailyAd === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(s.dailyAd) ? s.dailyAd : '', tutorial: s.tutorial === true || num(s.wins, 0, 1e9) > 0, periods: Object.fromEntries(Object.entries(s.periods || {}).filter(([k, v]) => /^[dw]:[0-9-]+:(wins|kills|waves|bosses|challengeWins|placed|upgraded|perfect|noAds|diverse|hardWins)$/.test(k) && typeof v === 'number' && Number.isFinite(v)).slice(-160).map(([k, v]) => [k, num(v, 0, 1e9)])), music: s.music !== false, amber: num(s.amber, 0, 1e9, 0), unlocked: num(s.unlocked, 1, 50, 1), stars, research: research.map((r, i) => num(s.research?.[i], 0, r.max)), best: num(s.best, 0, 1e9), settings: { sound: s.settings?.sound !== false, speed: s.settings?.speed === 2 ? 2 : 1, volume: num(s.settings?.volume, 0, 100, 80), musicVolume: num(s.settings?.musicVolume, 0, 100, 50), fxVolume: num(s.settings?.fxVolume, 0, 100, 80), quality: num(s.settings?.quality, 0, 2, 1), weather: s.settings?.weather !== false, particles: s.settings?.particles !== false, autowave: s.settings?.autowave === true, confirmSell: s.settings?.confirmSell !== false, touchConfirm: s.settings?.touchConfirm === true }, wins: num(s.wins, 0, 1e9), revision: num(s.revision, 0, Number.MAX_SAFE_INTEGER) }; }
+        stars[k] = num(v, 0, 3); return { version: 2, rankRules: 2, rankBest: s.rankRules === 2 ? num(s.rankBest, 0, 1e9) : 0, milestones: Array.isArray(s.milestones) ? [...new Set(s.milestones.filter((x) => [5, 10, 20, 30, 50].includes(x)))] : [], challengeClears: Object.fromEntries(Object.entries(s.challengeClears || {}).filter(([k, v]) => /^[0-2]:[0-3]:([1-9]|[1-4][0-9]|50)$/.test(k) && typeof v === 'number').map(([k, v]) => [k, num(v, 0, 3)])), chitin: num(s.chitin, 0, 1e9), nectar: num(s.nectar, 0, 1e9), rooms: rooms.map((r, i) => num(s.rooms?.[i], 0, 3)), stats: { kills: num(s.stats?.kills, 0, 1e9), bosses: num(s.stats?.bosses, 0, 1e9), losses: num(s.stats?.losses, 0, 1e9), waves: num(s.stats?.waves, 0, 1e9), challengeWins: num(s.stats?.challengeWins, 0, 1e9), placed: num(s.stats?.placed, 0, 1e9), upgraded: num(s.stats?.upgraded, 0, 1e9), perfect: num(s.stats?.perfect, 0, 1e9), noAds: num(s.stats?.noAds, 0, 1e9), diverse: num(s.stats?.diverse, 0, 1e9), hardWins: num(s.stats?.hardWins, 0, 1e9) }, claims: Array.isArray(s.claims) ? [...new Set(s.claims.filter((x) => typeof x === 'string' && /^(a:|stars:|d:|w:)/.test(x) && x.length < 100))].filter(x => x.startsWith('a:') || x.startsWith('stars:') || x.startsWith('d:') || x.startsWith('w:')).slice(-500) : [], daily: typeof s.daily === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(s.daily) ? s.daily : '', dailyStreak: num(s.dailyStreak, 0, 7), dailyAd: typeof s.dailyAd === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(s.dailyAd) ? s.dailyAd : '', tutorial: s.tutorial === true || num(s.wins, 0, 1e9) > 0, periods: Object.fromEntries(Object.entries(s.periods || {}).filter(([k, v]) => /^[dw]:[0-9-]+:(wins|kills|waves|bosses|challengeWins|placed|upgraded|perfect|noAds|diverse|hardWins)$/.test(k) && typeof v === 'number' && Number.isFinite(v)).slice(-160).map(([k, v]) => [k, num(v, 0, 1e9)])), music: s.music !== false, amber: num(s.amber, 0, 1e9, 0), unlocked: num(s.unlocked, 1, 50, 1), stars, research: research.map((r, i) => num(s.research?.[i], 0, r.max)), best: num(s.best, 0, 1e9), settings: { sound: s.settings?.sound !== false, speed: s.settings?.speed === 2 ? 2 : 1, volume: num(s.settings?.volume, 0, 100, 80), musicVolume: num(s.settings?.musicVolume, 0, 100, 50), fxVolume: num(s.settings?.fxVolume, 0, 100, 80), quality: num(s.settings?.quality, 0, 2, 1), weather: s.settings?.weather !== false, particles: s.settings?.particles !== false, autowave: s.settings?.autowave === true, confirmSell: s.settings?.confirmSell !== false, touchConfirm: s.settings?.touchConfirm === true }, wins: num(s.wins, 0, 1e9), revision: num(s.revision, 0, Number.MAX_SAFE_INTEGER) }; }
 export function researchCost(s, i) { return Math.floor(research[i].base * Math.pow(1.40, s.research[i])); }
 export function buyResearch(s, i) { const r = research[i]; if (!r || s.research[i] >= r.max || (r.req >= 0 && s.research[r.req] < 2) || s.amber < researchCost(s, i))
     return false; s.amber -= researchCost(s, i); s.research[i]++; return true; }
@@ -58,6 +58,8 @@ export class Battle {
     earnedNectar = 0;
     weather = 0;
     particles = [];
+    pulses = [];
+    damageLabels = [];
     constructor(save, level, difficulty, endless = false, challenge = -1, ranked = false) { this.ranked = ranked; if (ranked) {
         save = normalize({ unlocked: 50 });
         level = 25;
@@ -124,19 +126,25 @@ export class Battle {
         case 5: return (isBoss(e.type) ? -1e9 : 0) + this.routeTotals[e.routeIndex] - e.progress;
         default: return this.routeTotals[e.routeIndex] - e.progress;
     } }
-    visuals(dt) { for (const p of this.particles)
+    pulse(x, y, radius, color, life = .65) { if (this.pulses.length < 40)
+        this.pulses.push({ x, y, radius, color, life, maxLife: life }); }
+    visuals(dt) { for (const p of this.pulses)
+        p.life -= dt; this.pulses = this.pulses.filter(p => p.life > 0); for (const n of this.damageLabels)
+        n.life -= dt; this.damageLabels = this.damageLabels.filter(n => n.life > 0); for (const p of this.particles)
         p.life -= dt; this.particles = this.particles.filter(p => p.life > 0); for (const s of this.shots)
         s.life -= dt; this.shots = this.shots.filter(s => s.life > 0); for (const t of this.towers)
         t.attack = Math.max(0, t.attack - dt); }
-    spawn(type, at = 0, routeOverride = -1, summoned = false) { const e = enemies[type], scale = (1 + (this.level - 1) * .035 + Math.max(0, this.wave - 1) * .11) * (1 + Math.max(0, this.level - 10) / 40 * [.15, .45, .9, 1.5][this.difficulty]) * (this.endless ? 1 + Math.max(0, this.wave - 5) * .075 : 1) * difficulties[this.difficulty].hp; const hp = e.hp * scale; const routeIndex = routeOverride >= 0 ? routeOverride : this.routes.length === 2 && ++this.spawnCount % 3 === 0 ? 1 : 0; const p = this.pos(at, routeIndex); this.mobs.push({ id: this.id++, type, x: p.x, y: p.y, hp, maxHp: hp, progress: at, routeIndex, slow: 0, poison: 0, corrosion: 0, skill: 3, flash: 0, summoned }); }
+    spawn(type, at = 0, routeOverride = -1, summoned = false) { const e = enemies[type], scale = (1 + (this.level - 1) * .035 + Math.max(0, this.wave - 1) * .11) * (1 + Math.max(0, this.level - 10) / 40 * [.15, .45, .9, 1.5][this.difficulty]) * (this.endless ? 1 + Math.max(0, this.wave - 5) * .075 : 1) * difficulties[this.difficulty].hp; const hp = e.hp * scale; const routeIndex = routeOverride >= 0 ? routeOverride : this.routes.length === 2 && ++this.spawnCount % 3 === 0 ? 1 : 0; const p = this.pos(at, routeIndex); this.mobs.push({ id: this.id++, type, x: p.x, y: p.y, hp, maxHp: hp, progress: at, routeIndex, slow: 0, poison: 0, corrosion: 0, skill: 3, flash: 0, summoned, summons: 0 }); }
     hit(e, damage, ignore = false) { if (e.hp <= 0 || !Number.isFinite(damage) || damage <= 0)
-        return 0; const before = e.hp, armor = enemies[e.type].armor * (e.corrosion > 0 ? .35 : 1) * (e.type === 13 && e.skill > 2 ? 1.25 : e.type === 4 && e.skill < 2 ? 1.8 : 1); e.hp -= damage * (1 - armor * (1 - (ignore === true ? 1 : ignore || 0))); e.flash = .12; if (e.hp <= 0) {
+        return 0; const before = e.hp, armor = enemies[e.type].armor * (e.corrosion > 0 ? .35 : 1) * (e.type === 13 && e.skill > 2 ? 1.25 : e.type === 4 && e.skill < 2 ? 1.8 : 1); e.hp -= damage * (1 - armor * (1 - (ignore === true ? 1 : ignore || 0))); e.flash = .12; const actual = Math.min(before, before - e.hp); if (actual >= 10 && this.damageLabels.length < 90)
+        this.damageLabels.push({ x: e.x, y: e.y, value: Math.round(actual), life: .55 }); if (e.hp <= 0) {
         this.kills++;
         if (this.particles.length < 150)
             this.particles.push({ x: e.x, y: e.y, color: enemies[e.type].color, life: .45 });
         if (isBoss(e.type))
             this.bossKills++;
-        this.score = Math.min(1e9, this.score + Math.round(e.maxHp / 4));
+        if (!e.summoned)
+            this.score = Math.min(1e9, this.score + Math.round(e.maxHp / 4));
         if (!e.summoned)
             this.food += Math.max(6, Math.floor(enemies[e.type].hp / 11));
     } return Math.min(before, before - e.hp); }
@@ -175,7 +183,10 @@ export class Battle {
             e.skill -= dt;
             if (e.skill <= 0) {
                 e.skill = 5;
-                if ((e.type === 19 || e.type === 14) && this.mobs.length < 100) {
+                if (isBoss(e.type))
+                    this.pulse(e.x, e.y, e.type === 11 ? 105 : e.type === 12 ? 110 : 85, enemies[e.type].color, .75);
+                if ((e.type === 19 || e.type === 14) && e.summons < 4 && this.mobs.length <= 98) {
+                    e.summons += 2;
                     for (let j = 0; j < 2; j++)
                         this.spawn(e.type === 19 ? 10 : 17, Math.max(0, e.progress - 25 - j * 24), e.routeIndex, true);
                 }
@@ -241,7 +252,8 @@ export class Battle {
                 for (const e of this.mobs)
                     if (e.id !== target.id && distance(target, e) < splash)
                         t.damageDone += this.hit(e, dmg * .6) || 0;
-            this.shots.push({ x: t.x, y: t.y, tx: target.x, ty: target.y, color: a.color, life: .17, splash, type: t.type });
+            if (this.shots.length < 420)
+                this.shots.push({ x: t.x, y: t.y, tx: target.x, ty: target.y, color: a.color, life: .26, splash, type: t.type });
         }
         this.mobs = this.mobs.filter(e => e.hp > 0);
         if (!this.queue.length && !this.mobs.length) {
@@ -250,7 +262,7 @@ export class Battle {
             this.score = Math.min(1e9, this.score + this.wave * 100);
             if (this.wave >= this.waveLimit) {
                 this.phase = 'won';
-                this.stars = this.hp >= this.maxHp * .85 ? 3 : this.hp >= this.maxHp * .45 ? 2 : 1;
+                this.stars = Math.max(this.damageTaken, this.maxHp - this.hp) <= this.maxHp * .15 && !this.revived ? 3 : Math.max(this.damageTaken, this.maxHp - this.hp) <= this.maxHp * .55 && !this.revived ? 2 : 1;
                 this.reward = Math.round((45 + this.level * 6 + this.stars * 15) * difficulties[this.difficulty].reward);
             }
             else {
@@ -260,7 +272,9 @@ export class Battle {
         }
     }
     ability(i) { if (this.phase !== 'fight' || !abilities[i] || this.cooldowns[i] > 0 || abilities[i].unlock > this.save.unlocked)
-        return false; this.cooldowns[i] = abilities[i].cd; switch (i) {
+        return false; this.cooldowns[i] = abilities[i].cd; const end = this.route.at(-1); this.pulse(end.x - 17, end.y, 90, ['#e7d081', '#ffb74c', '#8cffb6', '#a2e8ff', '#baff68', '#f6a4ff'][i], .85); if (i === 3 || i === 4)
+        for (const e of this.mobs.slice(0, 20))
+            this.pulse(e.x, e.y, 32, i === 3 ? '#98d9ff' : '#baff68', .55); switch (i) {
         case 0:
             this.food += 70;
             break;
@@ -287,7 +301,10 @@ export class Battle {
 }
 export function settle(s, b) { if (b.settled)
     return 0; if (b.phase !== 'won' && b.phase !== 'lost')
-    return 0; b.settled = true; s.stats.kills += b.kills; s.stats.bosses += b.bossKills; s.stats.waves += b.wavesCompleted; s.stats.placed += b.placed; s.stats.upgraded += b.upgraded; if (b.phase === 'won') {
+    return 0; b.settled = true; if (b.ranked) {
+    s.rankBest = Math.max(s.rankBest, b.score);
+    return 0;
+} s.stats.kills += b.kills; s.stats.bosses += b.bossKills; s.stats.waves += b.wavesCompleted; s.stats.placed += b.placed; s.stats.upgraded += b.upgraded; if (b.phase === 'won') {
     if (!b.damageTaken)
         s.stats.perfect++;
     if (!b.supplyUsed && !b.boostUsed && !b.revived)
