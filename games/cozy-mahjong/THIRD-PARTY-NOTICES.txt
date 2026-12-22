@@ -1,4 +1,4 @@
-IRON MAHJONG 2.0.2 — THIRD-PARTY NOTICES
+IRON MAHJONG 2.1.0 — THIRD-PARTY NOTICES
 
 Noto Serif CJK SC Bold, version 2.003
 Copyright © 2017-2024 Adobe (http://www.adobe.com/).
@@ -9,7 +9,7 @@ Upstream license: https://github.com/notofonts/noto-cjk/blob/main/Serif/LICENSE
 
 Platform: Yandex Games SDK is fetched from the hosting platform at runtime; it is not bundled. Yandex terms: https://yandex.ru/legal/licensegames/ru/ . No rights to the SDK are granted by the game license.
 
-System text fonts are rendered by the user's browser/OS; no font binaries or emoji image packs are bundled. UI icons are original geometric SVG. Promotional cover uses original vector artwork and Noto glyph outlines already credited above. Their own applicable terms remain unaffected.
+System text fonts are rendered by the user's browser/OS; no font binaries or emoji image packs are bundled. UI icons are original geometric SVG. The five 2.1.0 cosmetic sets (210 distinct tile faces) are original programmatic vector artwork in src/skin-art.js; no third-party images, font outlines, emoji imagery, textures or licensed music were added for the new sets. Promotional cover uses original vector artwork and Noto glyph outlines already credited above. Their own applicable terms remain unaffected.
 
 Development only: Node.js and Python are external runtimes, not distributed. Playwright for Python is installed separately for browser tests (Apache-2.0, https://github.com/microsoft/playwright-python/blob/main/LICENSE); no Playwright code/browser binaries are included. No npm dependencies are declared.
 

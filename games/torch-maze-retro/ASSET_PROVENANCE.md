@@ -1,4 +1,4 @@
-# Catacomb Embers / Угли катакомб — 1.1.0
+# Catacomb Embers / Угли катакомб — 1.3.0
 
 All new visual resources are created directly in this project, not downloaded sprite packs: original pixel matrices (render.js), stone and biome patterns (render.js), torch and light rays (lighting.js), particles (render.js), UI (styles.css), and the inherited project SVG icon. Original synthetic audio via Web Audio (audio.js). System font names only; no font files. AI-assisted original work: no claim of exclusive rights where law does not recognize them. No third-party art or audio files added.
 
