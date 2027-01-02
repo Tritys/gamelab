@@ -2,12 +2,11 @@
 «Сахарные легионы: Осада» / Sugar Legions: Siege
 Версия игры 1.0.7. Редакция лицензии 1.0.
 
-© 2026 [ФИО или полное наименование правообладателя].
+© 2026 Kirls.
 Все принадлежащие правообладателю права защищены.
-Контакт: [действительный email правообладателя].
+Контакт: har.work.kirill@gmail.com.
 
-Перед публикацией правообладатель заполняет поля в квадратных скобках,
-подтверждает наличие необходимых прав и утверждает настоящий текст.
+Издатель — Kirls · har.work.kirill@gmail.com · Дата вступления в силу — 5 января 2027 года.
 
 1. Предмет лицензии. Игра включает программный код, интерфейс, графику,
 персонажей, анимации, звуковые эффекты, тексты и другие материалы, в той мере,
@@ -69,9 +68,9 @@
 Обработка данных описывается отдельной политикой конфиденциальности.
 
 --- ENGLISH VERSION ---
-© 2026 [legal name of rights holder]. All rights held by the rights holder reserved.
-Contact: [valid support email].
-Complete the placeholders and approve this license before publication.
+© 2026 Kirls. All rights held by the rights holder reserved.
+Contact: har.work.kirill@gmail.com.
+Effective January 5, 2027.
 
 1. Scope. The Game includes code, interface, artwork, characters, animations,
 sound effects and texts to the extent rights in them are held by the rights

@@ -1,0 +1,10 @@
+html:root{height:100%;overflow:hidden!important;overscroll-behavior:none}
+html:root,html:root body,html:root body *{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
+html:root body :is(input,textarea,[contenteditable=true]){-webkit-user-select:text;user-select:text}
+html:root body img{-webkit-user-drag:none}
+html:root body{overscroll-behavior:none}
+html[data-scroll=game] body{height:100%;min-height:0;max-height:100%;margin:0;box-sizing:border-box;overflow-x:hidden;overflow-y:auto;scrollbar-width:none}
+html[data-scroll=game] body::-webkit-scrollbar{display:none}
+html[data-scroll=game] body:is(.modal-open,:has(dialog[open])){overflow:hidden}
+/* Anchor the announcement region inside the viewport, including after a long battle log. */
+html[data-scroll=game] body>.sr-only{top:0;left:0}

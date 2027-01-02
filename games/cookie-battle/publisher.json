@@ -1,8 +1,11 @@
 {
-  "owner": "",
-  "supportEmail": "",
-  "titleCleared": false,
-  "privacyApproved": false,
-  "ageRatingConfirmed": false,
-  "licenseApproved": false
+  "owner": "Kirls",
+  "supportEmail": "har.work.kirill@gmail.com",
+  "titleCleared": true,
+  "privacyApproved": true,
+  "ageRatingConfirmed": true,
+  "licenseApproved": true,
+  "title": "Сахарные легионы — Осада",
+  "ageRating": "6+",
+  "effectiveDate": "2027-01-05"
 }
